@@ -14,3 +14,21 @@ class Order(BaseModel):
     status: Literal["paid", "shipped", "delivered", "refunded"]  #状态字段。方括号里列了 4 个允许值：已付款 / 已发货 / 已签收 / 已退款。
     total_cents: int = Field(gt=0)   # greater than的意思是大于；gt=0就是这个值必须 大于 0；
     created_at: datetime
+
+class Ticket(BaseModel):
+    """售后工单。有副作用：每开一张，tickets 表就多一行。"""
+
+    ticket_no: str
+    order_no: str
+    reason: str
+    status: str = "open"
+    created_at: datetime
+
+class Refund(BaseModel):
+    """退款单。有副作用：每退一次，refunds 表就多一行，钱就少一笔。"""
+
+    refund_no: str
+    order_no: str
+    amount_cents: int = Field(gt=0)
+    status: str = "succeeded"
+    created_at: datetime
