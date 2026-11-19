@@ -1,9 +1,12 @@
 """数据库层：建表、取连接、灌入模拟数据。"""
-
+import os
 import sqlite3
 from pathlib import Path
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data" / "agent_fault_lab.db"
+DB_PATH = Path(
+    os.environ.get("AGENTFAULT_DB")   #去环境变量里找 AGENTFAULT_DB 这个键的值。
+    or (Path(__file__).resolve().parent.parent / "data" / "agent_fault_lab.db")   #这就是原来的默认路径，指向项目里的真实数据库。
+)   #or:左边为真，就返回左边；左边为假（None、空字符串等），就返回右边。
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS orders (

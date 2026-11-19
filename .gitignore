@@ -20,3 +20,9 @@ htmlcov/
 
 # PyCharm 自己的配置
 .idea/
+
+# pytest 缓存
+.pytest_cache/
+
+# pytest 临时目录
+pytest-of-*/
