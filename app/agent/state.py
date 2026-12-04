@@ -21,7 +21,7 @@ class AgentState(TypedDict):   #虽然写起来像类，但运行时它创建出
     retry_count: int              # 已经重试了几次
     final_answer: str             # 最终给用户的答复
     status: str                   # pending / succeeded / failed    当前状态：待处理/成功/失败
-
+    next_action: str              # handle_failure 的决定：retry / give_up
 
 def new_state(run_id: str, user_request: str) -> AgentState:
     """造一份初始状态，把该填的默认值都填好。"""
@@ -37,4 +37,5 @@ def new_state(run_id: str, user_request: str) -> AgentState:
         retry_count=0,
         final_answer="",
         status="pending",
+        next_action="",
     )

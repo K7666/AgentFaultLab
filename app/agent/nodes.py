@@ -1,11 +1,16 @@
 """图的五个节点。每个节点只做一件事，只返回它改动的字段。"""
 
 from typing import Any
+import time
+
+from app.errors import RETRYABLE_ERROR_TYPES
+
 
 from app.agent.provider import get_provider
 from app.agent.state import AgentState
 from app.reliability.executor import TOOL_REGISTRY
-
+DEGRADABLE_ERROR_TYPES = frozenset({"RetryableToolError", "CircuitOpenError"})
+READ_ONLY_TOOLS = frozenset({"get_order", "calculate_refund_amount"})    #一个不可变集合，装了两个只读工具的名字。
 
 def understand_request(state: AgentState) -> dict[str, Any]:
     """理解：把用户请求解析成一次工具调用。"""
@@ -39,11 +44,15 @@ def make_execute_tool(executor):      #在此项目里，执行器有两类：Ba
     """执行：调一次工具。用工厂是为了把执行器注入进来。"""
 
     def execute_tool(state: AgentState) -> dict[str, Any]:    #这个内层函数就是最终要注册到图里的“节点”。它接收状态，返回改动的字段。
-        if state["error_type"] is not None:
+        if not state["tool_name"]:
             return {}
         outcome = executor.execute(state["tool_name"], state["tool_args"])
         if outcome.ok:
-            return {"tool_result": outcome.result}
+            return {
+                "tool_result": outcome.result,
+                "error_type": None,
+                "error_message": None,
+            }
         return {
             "error_type": outcome.error_type,
             "error_message": outcome.error_message,
@@ -51,16 +60,69 @@ def make_execute_tool(executor):      #在此项目里，执行器有两类：Ba
 
     return execute_tool       #表示返回的是函数对象本身，不是调用结果
 
+def backoff_delay(attempt: int, base_delay: float, max_delay: float) -> float:
+    """第 attempt 次重试前应该等多久：指数增长，但封顶。"""
+    return min(base_delay * (2 ** (attempt - 1)), max_delay)      #计算等待时间:base_delay：基础等待时间，默认 0.1 秒。2 ** (attempt - 1)：2 的 attempt - 1 次方。min(..., max_delay)：封顶，不超过 max_delay，默认 2.0 秒。
 
-def handle_failure(state: AgentState) -> dict[str, Any]:
-    """处理失败：只记账。要不要重试由条件边决定。"""
-    return {"retry_count": state["retry_count"] + 1}
+def make_handle_failure(
+    max_retries: int,
+    base_delay: float = 0.1,
+    max_delay: float = 2.0,
+):
+    """处理失败：判断能不能重试；能就等一会儿再回去。"""
 
+    def handle_failure(state: AgentState) -> dict[str, Any]:
+        can_retry = state["error_type"] in RETRYABLE_ERROR_TYPES    #RETRYABLE_ERROR_TYPES 是之前定义的可重试错误白名单
+        has_budget = state["retry_count"] < max_retries
+
+        if not (can_retry and has_budget):
+            return {"next_action": "give_up"}
+
+        attempt = state["retry_count"] + 1
+        delay = backoff_delay(attempt, base_delay, max_delay)
+        if delay > 0:
+            time.sleep(delay)  #让当前线程暂停 delay 秒。
+
+        return {"retry_count": attempt, "next_action": "retry"}
+
+    return handle_failure
+
+def degrade(state: AgentState) -> dict[str, Any]:
+    """降级：服务不可用时，给只读工具一个「部分可用」的答案。
+
+    两道闸门：
+      1. 只有「服务坏了」才降级；业务拒绝（订单不存在）如实报错
+      2. 只有只读工具才降级；写操作不能假装成功
+    """
+    if state["error_type"] not in DEGRADABLE_ERROR_TYPES:
+        return {}
+    if state["tool_name"] not in READ_ONLY_TOOLS:
+        return {}
+
+    return {
+        "tool_result": {
+            "degraded": True,
+            "tool": state["tool_name"],
+            "reason": state["error_message"],
+        },
+        "error_type": None,
+        "error_message": None,
+    }
 
 def build_answer(state: AgentState) -> dict[str, Any]:
     """答复：把人话组织出来，并给这次运行定性。"""
-    if state["tool_result"] is not None:
-        return {"final_answer": _summarize(state["tool_result"]), "status": "succeeded"}
+    result = state["tool_result"]
+
+    if result is not None:
+        if result.get("degraded"):
+            return {
+                "final_answer": (
+                    f"【降级】{result['tool']} 暂时不可用：{result['reason']}"
+                ),
+                "status": "degraded",
+            }
+        return {"final_answer": _summarize(result), "status": "succeeded"}
+
     return {
         "final_answer": f"任务失败（{state['error_type']}）：{state['error_message']}",
         "status": "failed",

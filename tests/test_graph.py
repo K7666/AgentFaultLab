@@ -7,6 +7,7 @@ import pytest
 from app.agent import nodes
 from app.agent.graph import build_baseline_graph, build_resilient_graph
 from app.agent.state import new_state
+from app.reliability.faults import FaultInjector, FaultSpec
 
 
 @pytest.fixture
@@ -35,7 +36,7 @@ def test_missing_order_enters_handle_failure(baseline):
     out = _run(baseline, "get_order order-999")
     assert out["status"] == "failed"
     assert out["error_type"] == "NonRetryableToolError"
-    assert out["retry_count"] == 1
+    assert out["retry_count"] == 0
     assert "订单不存在" in out["final_answer"]
 
 
@@ -66,3 +67,30 @@ def test_refund_through_graph_writes_once(fresh_db, resilient):
     finally:
         conn.close()
     assert count == 1
+
+
+def test_read_only_failure_degrades(fresh_db):
+    graph = build_resilient_graph(
+        injector=FaultInjector(
+            FaultSpec(tool="get_order", type="timeout", times=10)
+        ),
+        max_retries=1,
+        base_delay=0,
+    )
+    out = _run(graph, "get_order order-001")
+    assert out["status"] == "degraded"
+    assert out["tool_result"]["degraded"] is True
+    assert out["error_type"] is None
+
+
+def test_write_failure_does_not_degrade(fresh_db):
+    graph = build_resilient_graph(
+        injector=FaultInjector(
+            FaultSpec(tool="create_refund", type="timeout", times=10)
+        ),
+        max_retries=1,
+        base_delay=0,
+    )
+    out = _run(graph, "create_refund order-001 100 nodegrade-key-1")
+    assert out["status"] == "failed"
+    assert out["tool_result"] is None
