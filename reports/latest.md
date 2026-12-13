@@ -6,8 +6,8 @@
 
 | 项 | 值 |
 |---|---|
-| 生成时间 (UTC) | 2026-12-13T10:46:36+00:00 |
-| Git commit | 9e1eaba |
+| 生成时间 (UTC) | 2026-12-13T11:24:52+00:00 |
+| Git commit | 4b5d6fd |
 | Python 版本 | 3.12.9 |
 | LangGraph | 1.2.24 |
 | MCP SDK | 2.3.0 |
@@ -23,7 +23,7 @@
 - 任务成功率：baseline 50.00% → resilient 100.00%
 - 故障恢复率：baseline 0.00% → resilient 100.00%
 - 重复副作用率：naive 25.00% → resilient 0.00%
-- P95 时延：baseline 5 ms → resilient 706 ms（可靠性以时延为代价）
+- P95 时延：baseline 5 ms → resilient 707 ms（可靠性以时延为代价）
 
 ## 三、六项指标对照
 
@@ -33,7 +33,7 @@
 | 故障恢复率 | 0.00% | 57.14% | 100.00% |
 | 工具调用成功率 | 20.00% | 27.50% | 27.50% |
 | 重复副作用率 | 0.00% | 25.00% | 0.00% |
-| P95 时延(ms) | 5 | 707 | 706 |
+| P95 时延(ms) | 5 | 706 | 707 |
 | 平均工具调用次数 | 1.0 | 2.0 | 2.0 |
 
 ## 四、重复副作用明细（naive 版本）
@@ -54,11 +54,11 @@
 | base_get_order | 无故障：查询订单 | `get_order order-001` | 无 |
 | amount_too_large | 退款金额超过订单总额，应直接拒绝 | `create_refund order-003 99999 rf-bad-1` | 无 |
 | amount_zero | 退款金额为 0，应直接拒绝 | `create_refund order-001 0 rf-bad-2` | 无 |
+| missing_order | 订单不存在，应直接拒绝 | `get_order order-999` | 无 |
 | disconnect_read_exhausted | 读断连一直不恢复，应降级 | `get_order order-002` | disconnect |
 | disconnect_write_recovered | 写断连一次后重试成功 | `create_refund order-003 500 rf-dc-1` | disconnect |
 | invalid_schema_read | 读返回格式错误，不可重试也不降级 | `get_order order-001` | invalid_schema |
 | invalid_schema_write | 写返回格式错误，不可重试 | `create_refund order-001 200 rf-is-1` | invalid_schema |
-| missing_order | 订单不存在，应直接拒绝 | `get_order order-999` | 无 |
 | rate_limit_read_exhausted | 读限流一直不恢复，应降级 | `get_order order-001` | rate_limit |
 | rate_limit_write_recovered | 写限流一次后重试成功 | `create_refund order-001 300 rf-rl-1` | rate_limit |
 | response_lost_refund_once | 退款副作用已完成但响应丢失一次 | `create_refund order-001 400 rf-lost-1` | response_lost_after_side_effect |
@@ -71,7 +71,7 @@
 
 ## 六、一条完整轨迹（resilient 版本）
 
-`run_id = fc3321ce-3ca4-473d-ba1c-b445a99dc515`
+`run_id = 1041bd3b-4ad4-4392-8a59-730f29926c1b`
 
 | 序号 | 事件 | 节点 | 工具 | 尝试 | 耗时 | 错误类型 |
 |---|---|---|---|---|---|---|
