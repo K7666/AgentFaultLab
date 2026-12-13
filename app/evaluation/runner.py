@@ -158,4 +158,8 @@ def run_all(
 
 # 加载两个目录（读 scenarios/baseline/ 下所有 YAML；读 scenarios/faults/ 下所有 YAML；两个列表拼接。）
 def load_all_scenarios(root: Path = Path("scenarios")) -> list[Scenario]:
-    return load_scenarios(root / "baseline") + load_scenarios(root / "faults")
+    return (
+        load_scenarios(root / "baseline")
+        + load_scenarios(root / "business")
+        + load_scenarios(root / "faults")
+    )
