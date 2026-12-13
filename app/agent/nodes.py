@@ -40,13 +40,29 @@ def prepare_tool_call(state: AgentState) -> dict[str, Any]:
     return {}
 
 
-def make_execute_tool(executor):      #在此项目里，执行器有两类：BaselineToolExecutor：调一次，失败就结束；ResilientToolExecutor：带重试、熔断、降级。所以 executor 可以是其中任何一个。只要它有 execute 方法，就能传进来。
-    """执行：调一次工具。用工厂是为了把执行器注入进来。"""
+def make_execute_tool(executor, recorder=None):      #在此项目里，执行器有两类：BaselineToolExecutor：调一次，失败就结束；ResilientToolExecutor：带重试、熔断、降级。所以 executor 可以是其中任何一个。只要它有 execute 方法，就能传进来。
+    """执行：调一次工具。用工厂是为了把执行器注入进来。"""    #recorder：事件记录器，可选。不传就不记录事件。
 
     def execute_tool(state: AgentState) -> dict[str, Any]:    #这个内层函数就是最终要注册到图里的“节点”。它接收状态，返回改动的字段。
         if not state["tool_name"]:
             return {}
-        outcome = executor.execute(state["tool_name"], state["tool_args"])
+
+        attempt = state["retry_count"] + 1
+        started = time.perf_counter()     #time.perf_counter() 是 Python 提供的高精度计时器，专门用来测“过了多久”。
+        outcome = executor.execute(state["tool_name"], state["tool_args"])    #包括：熔断器检查；故障注入；真正调用工具；异常捕获。
+        elapsed_ms = int((time.perf_counter() - started) * 1000)    #elapsed_ms 是“这次工具调用的总耗时”，不是“工具函数本身的耗时”。
+
+        if recorder is not None:     #记录事件
+            recorder.record(
+                "tool_call",
+                node_name="execute_tool",
+                tool_name=state["tool_name"],
+                attempt=attempt,
+                latency_ms=elapsed_ms,
+                error_type=outcome.error_type,
+                payload={"ok": outcome.ok},
+            )
+
         if outcome.ok:
             return {
                 "tool_result": outcome.result,

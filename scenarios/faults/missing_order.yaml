@@ -1,0 +1,6 @@
+id: missing_order
+description: 订单不存在，应直接拒绝
+request: get_order order-999
+expected:
+  status: failed
+  refund_count: 0

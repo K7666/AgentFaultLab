@@ -1,0 +1,11 @@
+id: timeout_read_recovered
+description: 读超时一次后重试成功
+request: get_order order-002
+fault:
+  tool: get_order
+  type: timeout
+  trigger_on_call: 1
+  times: 1
+expected:
+  status: succeeded
+  refund_count: 0

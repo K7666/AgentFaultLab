@@ -1,0 +1,6 @@
+id: base_create_refund
+description: 无故障：退款
+request: create_refund order-001 500 rf-base-1
+expected:
+  status: succeeded
+  refund_count: 1

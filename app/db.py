@@ -38,6 +38,22 @@ CREATE TABLE IF NOT EXISTS refunds (
     idempotency_key TEXT    UNIQUE,
     created_at      TEXT    NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS events (
+    event_id       TEXT PRIMARY KEY,
+    run_id         TEXT    NOT NULL,
+    timestamp      TEXT    NOT NULL,
+    event_type     TEXT    NOT NULL,
+    node_name      TEXT,
+    tool_name      TEXT,
+    attempt        INTEGER,
+    latency_ms     INTEGER,
+    error_type     TEXT,
+    payload_json   TEXT,
+    agent_version  TEXT    NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_events_run ON events(run_id);
 """
 
 SEED_ORDERS = [

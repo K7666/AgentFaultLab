@@ -1,0 +1,11 @@
+id: response_lost_ticket_once
+description: 工单副作用已完成但响应丢失一次
+request: create_ticket order-002 屏幕碎了 tk-lost-1
+fault:
+  tool: create_ticket
+  type: response_lost_after_side_effect
+  trigger_on_call: 1
+  times: 1
+expected:
+  status: succeeded
+  ticket_count: 1

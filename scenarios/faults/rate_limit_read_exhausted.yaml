@@ -1,0 +1,11 @@
+id: rate_limit_read_exhausted
+description: 读限流一直不恢复，应降级
+request: get_order order-001
+fault:
+  tool: get_order
+  type: rate_limit
+  trigger_on_call: 1
+  times: 10
+expected:
+  status: degraded
+  refund_count: 0

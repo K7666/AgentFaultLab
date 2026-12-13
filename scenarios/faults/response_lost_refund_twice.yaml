@@ -1,0 +1,11 @@
+id: response_lost_refund_twice
+description: 连续两次响应丢失，幂等仍应只退一次
+request: create_refund order-002 600 rf-lost-2
+fault:
+  tool: create_refund
+  type: response_lost_after_side_effect
+  trigger_on_call: 1
+  times: 2
+expected:
+  status: succeeded
+  refund_count: 1

@@ -6,7 +6,7 @@
 3. 捕获异常，转成结构化结果（而不是让异常炸穿整张图）
 4. 给第 4 天的重试 / 熔断 / 降级留出插入点
 """
-
+import uuid
 from app.errors import RETRYABLE_ERROR_TYPES, CircuitOpenError
 from app.reliability.circuit_breaker import CircuitBreaker
 from dataclasses import dataclass  #dataclass：用来定义 ExecOutcome
@@ -26,7 +26,7 @@ TOOL_REGISTRY: dict[str, Callable[..., Any]] = {  #dict[str, Callable[..., Any]]
     "create_ticket": create_ticket,
     "create_refund": create_refund,
 }
-
+WRITE_TOOLS = frozenset({"create_ticket", "create_refund"})
 
 @dataclass
 class ExecOutcome:
@@ -122,3 +122,23 @@ class ResilientToolExecutor(BaselineToolExecutor):
             breaker.record_failure()
 
         return outcome
+
+class NaiveRetryToolExecutor(ResilientToolExecutor):
+    """朴素重试：会重试，但每次重试都换一个新的幂等键。
+
+    这模拟真实世界最常见的 bug —— 重试时没有沿用原始幂等键，
+    服务端无法识别「这是同一笔」，于是重复写入。
+    """
+
+    name = "naive"
+
+    def execute(self, tool_name: str, tool_args: dict[str, Any]) -> ExecOutcome:
+        if tool_name in WRITE_TOOLS and "idempotency_key" in tool_args:
+            rewritten = {
+                **tool_args,
+                "idempotency_key": (
+                    f"{tool_args['idempotency_key']}-{uuid.uuid4().hex[:6]}"
+                ),
+            }
+            return super().execute(tool_name, rewritten)
+        return super().execute(tool_name, tool_args)

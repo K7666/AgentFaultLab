@@ -1,0 +1,6 @@
+id: base_create_ticket
+description: 无故障：创建工单
+request: create_ticket order-001 耳机有杂音 tk-base-1
+expected:
+  status: succeeded
+  ticket_count: 1

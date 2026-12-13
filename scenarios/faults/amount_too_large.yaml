@@ -1,0 +1,6 @@
+id: amount_too_large
+description: 退款金额超过订单总额，应直接拒绝
+request: create_refund order-003 99999 rf-bad-1
+expected:
+  status: failed
+  refund_count: 0

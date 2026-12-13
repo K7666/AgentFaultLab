@@ -1,0 +1,11 @@
+id: response_lost_refund_once
+description: 退款副作用已完成但响应丢失一次
+request: create_refund order-001 400 rf-lost-1
+fault:
+  tool: create_refund
+  type: response_lost_after_side_effect
+  trigger_on_call: 1
+  times: 1
+expected:
+  status: succeeded
+  refund_count: 1

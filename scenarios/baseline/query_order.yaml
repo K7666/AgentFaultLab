@@ -1,6 +1,0 @@
-id: baseline_query_order
-description: 无故障情况下查询订单，用来确认基线是通的
-request: get_order order-001
-expected:
-  status: succeeded
-  refund_count: 0

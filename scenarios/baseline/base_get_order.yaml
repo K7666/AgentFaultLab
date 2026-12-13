@@ -1,0 +1,6 @@
+id: base_get_order
+description: 无故障：查询订单
+request: get_order order-001
+expected:
+  status: succeeded
+  refund_count: 0

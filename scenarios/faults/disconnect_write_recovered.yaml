@@ -1,0 +1,11 @@
+id: disconnect_write_recovered
+description: 写断连一次后重试成功
+request: create_refund order-003 500 rf-dc-1
+fault:
+  tool: create_refund
+  type: disconnect
+  trigger_on_call: 1
+  times: 1
+expected:
+  status: succeeded
+  refund_count: 1

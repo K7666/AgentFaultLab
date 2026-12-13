@@ -1,0 +1,6 @@
+id: amount_zero
+description: 退款金额为 0，应直接拒绝
+request: create_refund order-001 0 rf-bad-2
+expected:
+  status: failed
+  refund_count: 0
