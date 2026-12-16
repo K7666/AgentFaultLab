@@ -8,23 +8,23 @@ from math import ceil
 class TaskResult:
     """一次任务运行的最终结果。指标就是对一串这样的结果做聚合。"""
 
-    scenario_id: str                  # 哪个场景，比如 refund_response_lost
-    version: str                      # baseline / resilient
-    status: str                       # succeeded / degraded / failed
-    expected_status: str              # 场景规定的理想状态
-    expected_refund_count: int | None # 场景规定退款表应该增加几行，None 表示不检查
-    refund_delta: int                 # 本次任务让 refunds 表增加了几行
-    retry_count: int                  # 实际重试了几次
-    duration_ms: int                  # 总耗时毫秒
-    tool_calls_total: int             # 工具调用总次数
-    tool_calls_ok: int                # 成功的工具调用次数
-    has_write: bool                   # 这次任务有没有调用写工具
-    fault_injected: bool              # 这个场景有没有注入故障
+    scenario_id: str  # 哪个场景，比如 refund_response_lost
+    version: str  # baseline / resilient
+    status: str  # succeeded / degraded / failed
+    expected_status: str  # 场景规定的理想状态
+    expected_refund_count: int | None  # 场景规定退款表应该增加几行，None 表示不检查
+    refund_delta: int  # 本次任务让 refunds 表增加了几行
+    retry_count: int  # 实际重试了几次
+    duration_ms: int  # 总耗时毫秒
+    tool_calls_total: int  # 工具调用总次数
+    tool_calls_ok: int  # 成功的工具调用次数
+    has_write: bool  # 这次任务有没有调用写工具
+    fault_injected: bool  # 这个场景有没有注入故障
     ticket_delta: int = 0
     expected_ticket_count: int | None = None
     run_id: str = ""
 
-    @property   # 这是 TaskResult 的属性，不是普通字段。用 @property 装饰，访问时像字段一样：
+    @property  # 这是 TaskResult 的属性，不是普通字段。用 @property 装饰，访问时像字段一样：
     def side_effects_ok(self) -> bool:
         """副作用次数是否符合预期（退款和工单分别校验）。"""
         if (
@@ -59,7 +59,7 @@ class TaskResult:
         return self.status == self.expected_status and self.side_effects_ok
 
 
-def _ratio(numerator: int, denominator: int) -> float:      # 安全除法
+def _ratio(numerator: int, denominator: int) -> float:  # 安全除法
     return numerator / denominator if denominator else 0.0
 
 
@@ -75,11 +75,7 @@ def fault_recovery_rate(results: list[TaskResult]) -> float:
     「设计上就该失败」的场景（金额超限、订单不存在）没有「恢复」可言，
     把它们放进分母会虚高恢复率。
     """
-    candidates = [
-        r
-        for r in results
-        if r.fault_injected and r.expected_status == "succeeded"
-    ]
+    candidates = [r for r in results if r.fault_injected and r.expected_status == "succeeded"]
     return _ratio(sum(r.reached_expected for r in candidates), len(candidates))
 
 
@@ -96,18 +92,20 @@ def duplicate_side_effect_rate(results: list[TaskResult]) -> float:
     return _ratio(sum(r.duplicated for r in writes), len(writes))
 
 
-def average_tool_calls(results: list[TaskResult]) -> float:  #这个指标反映“效率”。重试越多，平均调用次数越高。
+def average_tool_calls(
+    results: list[TaskResult],
+) -> float:  # 这个指标反映“效率”。重试越多，平均调用次数越高。
     """平均每个任务调了几次工具。"""
     if not results:
         return 0.0
     return sum(r.tool_calls_total for r in results) / len(results)
 
 
-def percentile(values: list[int], p: float) -> int:   # P = 0.95：“95% 的请求耗时不超过这个值”。
+def percentile(values: list[int], p: float) -> int:  # P = 0.95：“95% 的请求耗时不超过这个值”。
     """最近秩法求百分位：排序后取第 ceil(p*n) 个（从 1 数）。"""
     if not values:
         return 0
-    ordered = sorted(values)   # 升序排序
+    ordered = sorted(values)  # 升序排序
     rank = max(1, ceil(p * len(ordered)))
     return ordered[rank - 1]
 
@@ -127,10 +125,9 @@ def summarize(results: list[TaskResult]) -> dict[str, object]:
         "duplicate_side_effect_rate": duplicate_side_effect_rate(results),
         "p95_latency_ms": percentile([r.duration_ms for r in results], 0.95),
         "avg_tool_calls": average_tool_calls(results),
-        "avg_retries": (
-            sum(r.retry_count for r in results) / len(results) if results else 0.0
-        ),
+        "avg_retries": (sum(r.retry_count for r in results) / len(results) if results else 0.0),
     }
+
 
 METRIC_LABELS = {
     "task_count": "任务数",

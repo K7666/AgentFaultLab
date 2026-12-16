@@ -1,12 +1,15 @@
 """数据库层：建表、取连接、灌入模拟数据。"""
+
 import os
 import sqlite3
 from pathlib import Path
 
 DB_PATH = Path(
-    os.environ.get("AGENTFAULT_DB")   #去环境变量里找 AGENTFAULT_DB 这个键的值。
-    or (Path(__file__).resolve().parent.parent / "data" / "agent_fault_lab.db")   #这就是原来的默认路径，指向项目里的真实数据库。
-)   #or:左边为真，就返回左边；左边为假（None、空字符串等），就返回右边。
+    os.environ.get("AGENTFAULT_DB")  # 去环境变量里找 AGENTFAULT_DB 这个键的值。
+    or (
+        Path(__file__).resolve().parent.parent / "data" / "agent_fault_lab.db"
+    )  # 这就是原来的默认路径，指向项目里的真实数据库。
+)  # or:左边为真，就返回左边；左边为假（None、空字符串等），就返回右边。
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS orders (
@@ -64,24 +67,26 @@ SEED_ORDERS = [
 
 
 def get_connection() -> sqlite3.Connection:
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)   #.mkdir()：创建目录；parents=True：如果上级目录也不存在，就一起创建；exist_ok=True：如果目录已经存在，不要报错
-    conn = sqlite3.connect(DB_PATH)   #sqlite3.connect(DB_PATH)：打开或创建 DB_PATH 指向的数据库文件
-    conn.row_factory = sqlite3.Row    #默认情况下，SQLite 查询出来的一行可能是一个普通元组。设置成 sqlite3.Row 后，行对象可以像字典一样按列名访问
-    conn.execute("PRAGMA foreign_keys = ON")   #打开外键约束
+    DB_PATH.parent.mkdir(
+        parents=True, exist_ok=True
+    )  # .mkdir()：创建目录；parents=True：如果上级目录也不存在，就一起创建；exist_ok=True：如果目录已经存在，不要报错
+    conn = sqlite3.connect(DB_PATH)  # sqlite3.connect(DB_PATH)：打开或创建 DB_PATH 指向的数据库文件
+    conn.row_factory = sqlite3.Row  # 默认情况下，SQLite 查询出来的一行可能是一个普通元组。设置成 sqlite3.Row 后，行对象可以像字典一样按列名访问
+    conn.execute("PRAGMA foreign_keys = ON")  # 打开外键约束
     return conn
 
 
 def init_db() -> None:
     conn = get_connection()
     try:
-        conn.executescript(SCHEMA)   #executescript 可以一次执行多条 SQL
-        conn.executemany(            #用 executemany 批量插入 SEED_ORDERS 里的三条订单。
+        conn.executescript(SCHEMA)  # executescript 可以一次执行多条 SQL
+        conn.executemany(  # 用 executemany 批量插入 SEED_ORDERS 里的三条订单。
             "INSERT OR IGNORE INTO orders"
             " (order_no, customer_id, status, total_cents, created_at)"
             " VALUES (?, ?, ?, ?, datetime('now'))",
             SEED_ORDERS,
         )
-        conn.commit()   #在 SQLite 里，插入、修改、删除数据后，需要 commit() 才会真正保存到数据库文件
+        conn.commit()  # 在 SQLite 里，插入、修改、删除数据后，需要 commit() 才会真正保存到数据库文件
     finally:
         conn.close()
 

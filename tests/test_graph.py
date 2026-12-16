@@ -71,9 +71,7 @@ def test_refund_through_graph_writes_once(fresh_db, resilient):
 
 def test_read_only_failure_degrades(fresh_db):
     graph = build_resilient_graph(
-        injector=FaultInjector(
-            FaultSpec(tool="get_order", type="timeout", times=10)
-        ),
+        injector=FaultInjector(FaultSpec(tool="get_order", type="timeout", times=10)),
         max_retries=1,
         base_delay=0,
     )
@@ -85,9 +83,7 @@ def test_read_only_failure_degrades(fresh_db):
 
 def test_write_failure_does_not_degrade(fresh_db):
     graph = build_resilient_graph(
-        injector=FaultInjector(
-            FaultSpec(tool="create_refund", type="timeout", times=10)
-        ),
+        injector=FaultInjector(FaultSpec(tool="create_refund", type="timeout", times=10)),
         max_retries=1,
         base_delay=0,
     )

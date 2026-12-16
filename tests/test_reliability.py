@@ -20,25 +20,21 @@ class FakeClock:
 
 
 def test_timeout_fires_exactly_on_configured_call():
-    inj = FaultInjector(
-        FaultSpec(tool="create_refund", type="timeout", trigger_on_call=2)
-    )
-    inj.before_call("create_refund")          # 第 1 次：放行
+    inj = FaultInjector(FaultSpec(tool="create_refund", type="timeout", trigger_on_call=2))
+    inj.before_call("create_refund")  # 第 1 次：放行
     with pytest.raises(RetryableToolError):
-        inj.before_call("create_refund")      # 第 2 次：触发
-    inj.before_call("create_refund")          # 第 3 次：已恢复
+        inj.before_call("create_refund")  # 第 2 次：触发
+    inj.before_call("create_refund")  # 第 3 次：已恢复
 
 
 def test_fault_ignores_other_tools():
     inj = FaultInjector(FaultSpec(tool="create_ticket", type="timeout"))
-    inj.before_call("get_order")              # 不该抛
+    inj.before_call("get_order")  # 不该抛
 
 
 def test_response_lost_raises_after_call():
-    inj = FaultInjector(
-        FaultSpec(tool="create_refund", type="response_lost_after_side_effect")
-    )
-    inj.before_call("create_refund")          # 放行，副作用会发生
+    inj = FaultInjector(FaultSpec(tool="create_refund", type="response_lost_after_side_effect"))
+    inj.before_call("create_refund")  # 放行，副作用会发生
     with pytest.raises(UnknownOutcomeError):
         inj.after_call("create_refund", {"refund_no": "RF-1"})
 

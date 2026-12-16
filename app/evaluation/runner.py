@@ -11,10 +11,16 @@ from app.evaluation.metrics import TaskResult
 from app.evaluation.scenario import Scenario, load_scenarios
 from app.observability.event_store import EventStore
 from app.observability.events import EventRecorder
+from app.reliability.executor import (
+    WRITE_TOOLS,  # 写工具白名单。只有这两个工具会产生业务副作用。用来判断“这次任务有没有写操作”
+)
 from app.reliability.faults import FaultInjector
-from app.reliability.executor import WRITE_TOOLS   # 写工具白名单。只有这两个工具会产生业务副作用。用来判断“这次任务有没有写操作”
 
-VERSIONS = ("baseline", "naive", "resilient")   # 要跑的两个版本。run_all 默认对每个场景跑这两个版本。
+VERSIONS = (
+    "baseline",
+    "naive",
+    "resilient",
+)  # 要跑的两个版本。run_all 默认对每个场景跑这两个版本。
 
 
 def reset_business_data() -> None:
@@ -31,18 +37,20 @@ def reset_business_data() -> None:
         conn.commit()
     finally:
         conn.close()
-    init_db()    # 清空后重新灌三条种子订单
+    init_db()  # 清空后重新灌三条种子订单
 
 
 def _count(sql: str) -> int:  # 执行一条 SELECT COUNT(*)，返回整数。
     conn = get_connection()
     try:
-        return int(conn.execute(sql).fetchone()[0])   # .fetchone()[0]：取第一行第一列，就是计数结果。
+        return int(
+            conn.execute(sql).fetchone()[0]
+        )  # .fetchone()[0]：取第一行第一列，就是计数结果。
     finally:
         conn.close()
 
 
-def write_counts() -> tuple[int, int]:               # 返回一个二元组：(refunds 行数, tickets 行数)。
+def write_counts() -> tuple[int, int]:  # 返回一个二元组：(refunds 行数, tickets 行数)。
     """返回 (退款行数, 工单行数)。副作用只认数据库，不认 Agent 的话。"""
     return (
         _count("SELECT COUNT(*) FROM refunds"),
@@ -66,12 +74,14 @@ def run_one(
         "run_start",  # 记录一条 run_start 事件
         payload={
             "scenario": scenario.id,  # 场景 id
-            "version": version,       # 版本
+            "version": version,  # 版本
             "request": scenario.request,  # 请求
         },
     )
 
-    injector = FaultInjector(scenario.fault)  # scenario.fault 是 YAML 里读出来的 FaultSpec | None。有故障配置：创建带规则的注入器。没故障配置（None）：创建空注入器，不注入故障。
+    injector = FaultInjector(
+        scenario.fault
+    )  # scenario.fault 是 YAML 里读出来的 FaultSpec | None。有故障配置：创建带规则的注入器。没故障配置（None）：创建空注入器，不注入故障。
     if version == "baseline":
         graph = build_baseline_graph(injector=injector, recorder=recorder)
     elif version == "naive":
@@ -89,7 +99,9 @@ def run_one(
             recorder=recorder,
         )
 
-    refunds_before, tickets_before = write_counts()  # 在跑图之前，数一下 refunds 和 tickets 有多少行。
+    refunds_before, tickets_before = (
+        write_counts()
+    )  # 在跑图之前，数一下 refunds 和 tickets 有多少行。
     # 跑图并计时
     started = time.perf_counter()
     state = graph.invoke(new_state(run_id, scenario.request))
@@ -109,9 +121,13 @@ def run_one(
             "ticket_delta": ticket_delta,
         },
     )
-    store.append_many(recorder.events)  # 先 record("run_end")，再 append_many。所以 run_end 也会被写进去。
+    store.append_many(
+        recorder.events
+    )  # 先 record("run_end")，再 append_many。所以 run_end 也会被写进去。
     # 构造 TaskResult
-    tool_events = [e for e in recorder.events if e.event_type == "tool_call"]  # 从内存事件列表里筛出所有 tool_call 事件。
+    tool_events = [
+        e for e in recorder.events if e.event_type == "tool_call"
+    ]  # 从内存事件列表里筛出所有 tool_call 事件。
     tool_name = scenario.request.split()[0]
 
     return TaskResult(
@@ -131,6 +147,7 @@ def run_one(
         fault_injected=scenario.fault is not None,
         run_id=run_id,
     )
+
 
 # 循环跑所有场景
 def run_all(

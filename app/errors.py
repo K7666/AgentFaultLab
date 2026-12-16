@@ -31,9 +31,11 @@ class CircuitOpenError(ToolError):
     """熔断器拒绝调用：连续失败太多次，先别再打这个工具了。"""
 
 
-RETRYABLE_ERROR_TYPES = frozenset({"RetryableToolError", "UnknownOutcomeError"})   #定义了一个常量集合，用来表示“哪些错误类型可以重试”
-                                                                                   #frozenset 是 Python 内置的“不可变集合”。
-#重试机制怎么设计的？
-#我先把错误分成四类：明确成功的、明确失败但可重试的、明确失败且不可重试的、以及最危险的第三类——副作用可能已经发生但我不知道。
+RETRYABLE_ERROR_TYPES = frozenset(
+    {"RetryableToolError", "UnknownOutcomeError"}
+)  # 定义了一个常量集合，用来表示“哪些错误类型可以重试”
+# frozenset 是 Python 内置的“不可变集合”。
+# 重试机制怎么设计的？
+# 我先把错误分成四类：明确成功的、明确失败但可重试的、明确失败且不可重试的、以及最危险的第三类——副作用可能已经发生但我不知道。
 #                前两类靠异常类型就能判断，第三类必须配合幂等键才能安全重试。
 #                这样重试策略不是'失败就重试'，而是'只有确认没做成的，才重试'。

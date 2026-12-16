@@ -1,22 +1,24 @@
 """报告生成：把真实评测结果写成 Markdown 与原始 JSON。"""
 
-import json      # 导出原始 JSON。
+import json  # 导出原始 JSON。
 import platform  # 拿 Python 版本。
-import subprocess # 跑 git 命令拿 commit。
-from datetime import datetime, timezone  # 生成报告时间。
+import subprocess  # 跑 git 命令拿 commit。
+from datetime import UTC, datetime  # 生成报告时间。
 from importlib.metadata import PackageNotFoundError, version  # 查已安装包的版本。
 
-from app.evaluation.metrics import METRIC_LABELS, TaskResult, summarize  # METRIC_LABELS：指标键到中文标签的映射。TaskResult, summarize：指标模块。
-from app.observability.event_store import EventStore  #EventStore：读事件，用于展示一条完整轨迹。
+from app.evaluation.metrics import (  # METRIC_LABELS：指标键到中文标签的映射。TaskResult, summarize：指标模块。
+    METRIC_LABELS,
+    TaskResult,
+    summarize,
+)
+from app.observability.event_store import EventStore  # EventStore：读事件，用于展示一条完整轨迹。
 
 VERSIONS = ("baseline", "naive", "resilient")
 
 
 def _git_sha() -> str:  # 拿当前 git commit
     try:
-        out = subprocess.check_output(
-            ["git", "rev-parse", "--short", "HEAD"], text=True
-        )
+        out = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True)
         return out.strip()
     except Exception:  # noqa: BLE001
         return "unknown"
@@ -31,7 +33,7 @@ def _pkg(name: str) -> str:  # _pkg：查包版本
 
 def collect_meta(scenario_count: int) -> dict[str, object]:  # 收集实验条件
     return {
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "git_sha": _git_sha(),
         "python": platform.python_version(),
         "langgraph": _pkg("langgraph"),
@@ -110,6 +112,7 @@ def _trace_section(run_id: str, limit: int = 20) -> list[str]:  # 展示一条�
         )
     return lines
 
+
 META_LABELS = {
     "generated_at": "生成时间 (UTC)",
     "git_sha": "Git commit",
@@ -140,6 +143,7 @@ def _scenario_section(scenarios) -> list[str]:
         fault = s.fault.type if s.fault else "无"
         lines.append(f"| {s.id} | {s.description} | `{s.request}` | {fault} |")
     return lines
+
 
 def render_report(results: list[TaskResult], scenarios) -> str:  # 组装完整报告
     scenario_count = len(scenarios)

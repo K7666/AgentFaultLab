@@ -5,7 +5,8 @@ import asyncio
 from app import db as db_module
 from app.mcp_client import connect
 
-#测试服务端到底暴露了哪四个工具
+
+# 测试服务端到底暴露了哪四个工具
 def test_mcp_exposes_four_tools(fresh_db):
     async def scenario():
         async with connect(fresh_db) as client:
@@ -19,26 +20,32 @@ def test_mcp_exposes_four_tools(fresh_db):
         "get_order",
     ]
 
-#测试通过 MCP 查订单，能拿到数据
+
+# 测试通过 MCP 查订单，能拿到数据
 def test_mcp_get_order_returns_data(fresh_db):
     async def scenario():
         async with connect(fresh_db) as client:
             return await client.call_tool("get_order", {"order_no": "order-001"})
 
     result = asyncio.run(scenario())
-    assert result.is_error is False  #断言没有报错
-    assert result.structured_content["total_cents"] == 4990   #断言返回的结构化数据里，金额是 4990。
-#测试错误通过 MCP 协议返回，而不是直接抛异常
+    assert result.is_error is False  # 断言没有报错
+    assert result.structured_content["total_cents"] == 4990  # 断言返回的结构化数据里，金额是 4990。
+
+
+# 测试错误通过 MCP 协议返回，而不是直接抛异常
 def test_mcp_error_is_reported_not_raised(fresh_db):
     async def scenario():
         async with connect(fresh_db) as client:
             return await client.call_tool("get_order", {"order_no": "order-999"})
 
     result = asyncio.run(scenario())
-    assert result.is_error is True   #is_error is True表示“工具执行出错了”。
-    assert "订单不存在" in result.content[0].text  #错误信息在 result.content[0].text 里，包含“订单不存在”。
+    assert result.is_error is True  # is_error is True表示“工具执行出错了”。
+    assert (
+        "订单不存在" in result.content[0].text
+    )  # 错误信息在 result.content[0].text 里，包含“订单不存在”。
 
-#测试通过 MCP 调两次退款，幂等只写一行
+
+# 测试通过 MCP 调两次退款，幂等只写一行
 def test_mcp_create_refund_is_idempotent(fresh_db):
     args = {
         "order_no": "order-001",
