@@ -3,7 +3,7 @@
 import time
 from typing import Any
 
-from app.agent.provider import get_provider
+from app.agent.provider import ProviderError, get_provider
 from app.agent.state import AgentState
 from app.errors import RETRYABLE_ERROR_TYPES
 from app.reliability.executor import TOOL_REGISTRY
@@ -18,7 +18,7 @@ def understand_request(state: AgentState) -> dict[str, Any]:
     """理解：把用户请求解析成一次工具调用。"""
     try:
         call = get_provider().plan(state["user_request"])
-    except ValueError as exc:  # Provider 的 plan 在请求格式不对时抛 ValueError
+    except (ProviderError, ValueError) as exc:
         return {
             "error_type": "NonRetryableToolError",
             "error_message": f"无法理解请求: {exc}",

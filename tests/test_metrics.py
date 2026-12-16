@@ -91,8 +91,26 @@ def test_duplicate_rate_only_counts_write_tasks():
 
 def test_percentile_uses_nearest_rank():
     values = [
-        10, 12, 15, 18, 20, 22, 25, 28, 30, 33,
-        35, 38, 40, 45, 50, 55, 60, 70, 90, 120,
+        10,
+        12,
+        15,
+        18,
+        20,
+        22,
+        25,
+        28,
+        30,
+        33,
+        35,
+        38,
+        40,
+        45,
+        50,
+        55,
+        60,
+        70,
+        90,
+        120,
     ]
     assert percentile(values, 0.95) == 90
     assert percentile(values, 0.5) == 33

@@ -15,3 +15,9 @@ def fresh_db(
     )  # 用monkeypatch来改数据库路径：把 app.db 模块里的 DB_PATH 临时改成 tmp_path / "test.db"。（只改当前这个 Python 进程的内存。它改不了别的进程，也改不了磁盘上的文件）
     db_module.init_db()  # init_db() 是前面定义过的函数：建表 + 插入三条种子订单,因为 DB_PATH 已经被改成临时路径，所以 init_db() 会在临时目录里创建一个全新的 test.db，建好表，插入 order-001、order-002、order-003。
     return tmp_path / "test.db"  # 把临时数据库路径返回给测试函数。
+
+
+@pytest.fixture(autouse=True)
+def force_mock_provider(monkeypatch):
+    """所有测试一律用 mock 模型：不联网、不花钱、结果确定。"""
+    monkeypatch.setenv("AGENT_MODEL_MODE", "mock")

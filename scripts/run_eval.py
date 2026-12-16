@@ -4,6 +4,9 @@
     .\\venv\\Scripts\\python.exe -m scripts.run_eval
 """
 
+import os
+
+os.environ.setdefault("AGENT_MODEL_MODE", "mock")
 from pathlib import Path
 
 from app.db import init_db
