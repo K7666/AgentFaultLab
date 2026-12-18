@@ -14,6 +14,8 @@ from typing import Any
 import httpx
 from dotenv import load_dotenv
 
+from app.memory import MEMORY_KINDS
+
 load_dotenv()  # 读取项目根的 .env（存在的话），不覆盖已设置的环境变量
 
 DEEPSEEK_BASE_URL = "https://api.deepseek.com"
@@ -30,10 +32,18 @@ SYSTEM_PROMPT = (
 )
 
 MEMORY_EXTRACTION_PROMPT = (
-    "你是记忆提取器。阅读下面的对话，提取出脱离当前对话后仍然长期成立的事实，"
-    "例如用户的身份、偏好、习惯、长期目标。不要提取一次性的订单查询结果、"
-    "订单状态、退款金额或工具调用细节。只输出一个 JSON 字符串数组，"
-    "每个元素是一条独立的中文事实；没有可提取的就输出 []。"
+    "你是记忆提取器。阅读下面的对话，提取出脱离当前对话后仍然长期成立、"
+    "并且对售后服务有帮助的信息。只输出一个 JSON 数组；每个元素形如 "
+    '{"kind": "preference", "content": "..."}。'
+    "kind 只能取以下之一："
+    "profile（客户身份/等级等长期画像）、"
+    "preference（沟通或服务偏好）、"
+    "issue（尚未解决或反复出现的问题）、"
+    "commitment（已经向用户做出的承诺）、"
+    "constraint（必须遵守的限制）、"
+    "fact（其他长期事实）。"
+    "不要记录一次性的订单查询结果、订单状态、退款金额或工具调用细节。"
+    "没有可提取的内容就输出 []。"
 )
 
 SUMMARY_PROMPT = (
@@ -41,7 +51,7 @@ SUMMARY_PROMPT = (
     "用户偏好和未完成事项。不要编造内容，直接输出摘要正文。"
 )
 
-TOOL_SCHEMAS: list[dict[str, Any]] = [
+TOOL_SCHEMAS: list[dict[str, Any]] = [  # 四个工具的 OpenAI 格式 schema。（工具清单）
     {
         "type": "function",
         "function": {
@@ -189,18 +199,33 @@ class MockProvider:
         user_text = str(messages[last_user_index].get("content", ""))
         return ModelReply(tool_calls=[self._parse_command(user_text)])
 
-    def extract_memories(self, messages: list[dict[str, Any]]) -> list[str]:
-        """mock 的自动记忆提取：只识别包含偏好线索的用户句子（真模型靠语义判断）。"""
-        facts: list[str] = []
+    def extract_memories(self, messages: list[dict[str, Any]]) -> list[dict[str, str]]:
+        """mock 的自动记忆提取：用关键词从用户句子里抽业务相关的长期事实。"""
+        facts: list[dict[str, str]] = []
         for message in messages:
             if message.get("role") != "user":
                 continue
             text = str(message.get("content") or "")
             for sentence in re.split(r"[。！？!?\n]", text):
                 sentence = sentence.strip()
-                if sentence and any(hint in sentence for hint in self._PREFERENCE_HINTS):
-                    facts.append(sentence)
-        return list(dict.fromkeys(facts))
+                if not sentence:
+                    continue
+                if any(hint in sentence for hint in self._PREFERENCE_HINTS):
+                    facts.append({"kind": "preference", "content": sentence})
+                elif "VIP" in sentence.upper() or "会员" in sentence:
+                    facts.append({"kind": "profile", "content": sentence})
+                elif "工单" in sentence and any(
+                    word in sentence for word in ("没处理", "还没解决", "着急")
+                ):
+                    facts.append({"kind": "issue", "content": sentence})
+        seen: set[tuple[str, str]] = set()
+        result: list[dict[str, str]] = []
+        for fact in facts:
+            key = (fact["kind"], fact["content"])
+            if key not in seen:
+                seen.add(key)
+                result.append(fact)
+        return result
 
     def summarize(self, messages: list[dict[str, Any]]) -> str:
         """mock 的摘要：把历史对话的用户/助手文字拼短。"""
@@ -360,7 +385,7 @@ class LLMProvider:
             raise ProviderError("模型既没有调用工具也没有回答")
         return ModelReply(content=content, tool_calls=calls)
 
-    def extract_memories(self, messages: list[dict[str, Any]]) -> list[str]:
+    def extract_memories(self, messages: list[dict[str, Any]]) -> list[dict[str, str]]:
         """自动从对话中提取长期成立的事实（第二次模型调用）。"""
         transcript = _format_transcript(messages)
         if not transcript.strip():
@@ -409,7 +434,7 @@ class LLMProvider:
             raise ProviderError("模型返回结构异常") from exc
 
     @staticmethod
-    def _parse_memory_list(text: str) -> list[str]:
+    def _parse_memory_list(text: str) -> list[dict[str, str]]:
         cleaned = text.strip()
         if cleaned.startswith("```"):
             cleaned = cleaned.strip("`").strip()
@@ -425,12 +450,25 @@ class LLMProvider:
             raise ProviderError(f"记忆提取结果不是合法 JSON: {text!r}") from exc
         if not isinstance(items, list):
             raise ProviderError("记忆提取结果不是数组")
-        facts: list[str] = []
+
+        facts: list[dict[str, str]] = []
+        seen: set[tuple[str, str]] = set()
         for item in items:
-            fact = str(item).strip()
-            if fact:
-                facts.append(fact)
-        return list(dict.fromkeys(facts))
+            if isinstance(item, dict):
+                kind = str(item.get("kind") or "fact").strip()
+                content = str(item.get("content") or "").strip()
+            else:
+                kind = "fact"
+                content = str(item).strip()
+            if not content:
+                continue
+            if kind not in MEMORY_KINDS:
+                kind = "fact"
+            key = (kind, content)
+            if key not in seen:
+                seen.add(key)
+                facts.append({"kind": kind, "content": content})
+        return facts
 
 
 def get_provider() -> MockProvider | LLMProvider:

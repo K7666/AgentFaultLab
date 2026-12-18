@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_at": "2026-12-18T09:04:15+00:00",
-    "git_sha": "b7e036e",
+    "generated_at": "2026-12-18T09:47:49+00:00",
+    "git_sha": "622da2f",
     "python": "3.12.9",
     "langgraph": "1.2.24",
     "mcp": "2.3.0",
@@ -26,7 +26,7 @@
       "fault_injected": false,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "fd303ac9-e43c-4381-9b60-8d0d510f8186"
+      "run_id": "fdc77926-ee19-4562-b8b6-67a78ed529c1"
     },
     {
       "scenario_id": "base_calc_refund",
@@ -36,14 +36,14 @@
       "expected_refund_count": 0,
       "refund_delta": 0,
       "retry_count": 0,
-      "duration_ms": 2,
+      "duration_ms": 3,
       "tool_calls_total": 1,
       "tool_calls_ok": 1,
       "has_write": false,
       "fault_injected": false,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "d04e0d09-67fd-4aa2-add2-679ae4b0c3c2"
+      "run_id": "4699c50c-9e76-4afc-996b-13ea99e7c286"
     },
     {
       "scenario_id": "base_calc_refund",
@@ -60,7 +60,7 @@
       "fault_injected": false,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "c8c645cd-21f5-47ba-a5a1-6b2c18492c5e"
+      "run_id": "c46c18ab-1fd0-44eb-a2a7-32676454be80"
     },
     {
       "scenario_id": "base_create_refund",
@@ -70,14 +70,14 @@
       "expected_refund_count": 1,
       "refund_delta": 1,
       "retry_count": 0,
-      "duration_ms": 6,
+      "duration_ms": 5,
       "tool_calls_total": 1,
       "tool_calls_ok": 1,
       "has_write": true,
       "fault_injected": false,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "87688a6c-e36a-4cb6-8581-d5dcc86c254e"
+      "run_id": "7ea4882b-f4c6-4678-bf3d-d640e21e116d"
     },
     {
       "scenario_id": "base_create_refund",
@@ -94,7 +94,7 @@
       "fault_injected": false,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "9407e649-0987-4771-bf4a-d6fac990fa67"
+      "run_id": "d9de8062-bf7a-4c50-b504-e58c8e29d0a9"
     },
     {
       "scenario_id": "base_create_refund",
@@ -111,11 +111,45 @@
       "fault_injected": false,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "7ab50888-dd7c-4255-82ae-4ea684bdd960"
+      "run_id": "301baad5-f5f2-4082-aba2-67ebabe70e99"
     },
     {
       "scenario_id": "base_create_ticket",
       "version": "baseline",
+      "status": "succeeded",
+      "expected_status": "succeeded",
+      "expected_refund_count": null,
+      "refund_delta": 0,
+      "retry_count": 0,
+      "duration_ms": 6,
+      "tool_calls_total": 1,
+      "tool_calls_ok": 1,
+      "has_write": true,
+      "fault_injected": false,
+      "ticket_delta": 1,
+      "expected_ticket_count": 1,
+      "run_id": "b79f86cb-3ee1-44c7-89bf-a497872cbd93"
+    },
+    {
+      "scenario_id": "base_create_ticket",
+      "version": "naive",
+      "status": "succeeded",
+      "expected_status": "succeeded",
+      "expected_refund_count": null,
+      "refund_delta": 0,
+      "retry_count": 0,
+      "duration_ms": 6,
+      "tool_calls_total": 1,
+      "tool_calls_ok": 1,
+      "has_write": true,
+      "fault_injected": false,
+      "ticket_delta": 1,
+      "expected_ticket_count": 1,
+      "run_id": "54c138ff-9b7c-4d8b-98f5-264150996aa8"
+    },
+    {
+      "scenario_id": "base_create_ticket",
+      "version": "resilient",
       "status": "succeeded",
       "expected_status": "succeeded",
       "expected_refund_count": null,
@@ -128,41 +162,7 @@
       "fault_injected": false,
       "ticket_delta": 1,
       "expected_ticket_count": 1,
-      "run_id": "00912551-1d34-4d09-aa9c-450e4480e56a"
-    },
-    {
-      "scenario_id": "base_create_ticket",
-      "version": "naive",
-      "status": "succeeded",
-      "expected_status": "succeeded",
-      "expected_refund_count": null,
-      "refund_delta": 0,
-      "retry_count": 0,
-      "duration_ms": 6,
-      "tool_calls_total": 1,
-      "tool_calls_ok": 1,
-      "has_write": true,
-      "fault_injected": false,
-      "ticket_delta": 1,
-      "expected_ticket_count": 1,
-      "run_id": "88942b3f-af1e-4096-815b-e0312947498e"
-    },
-    {
-      "scenario_id": "base_create_ticket",
-      "version": "resilient",
-      "status": "succeeded",
-      "expected_status": "succeeded",
-      "expected_refund_count": null,
-      "refund_delta": 0,
-      "retry_count": 0,
-      "duration_ms": 6,
-      "tool_calls_total": 1,
-      "tool_calls_ok": 1,
-      "has_write": true,
-      "fault_injected": false,
-      "ticket_delta": 1,
-      "expected_ticket_count": 1,
-      "run_id": "beaabe4b-fe4c-4c6c-a18a-a6ca33d4f39c"
+      "run_id": "d51746b4-1054-4660-af82-12a9e2ad5363"
     },
     {
       "scenario_id": "base_get_order",
@@ -179,28 +179,11 @@
       "fault_injected": false,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "aa1920ac-2e88-446c-849d-4daf27cf9f6c"
+      "run_id": "71c2840a-89fa-489c-9c74-c64823033251"
     },
     {
       "scenario_id": "base_get_order",
       "version": "naive",
-      "status": "succeeded",
-      "expected_status": "succeeded",
-      "expected_refund_count": 0,
-      "refund_delta": 0,
-      "retry_count": 0,
-      "duration_ms": 2,
-      "tool_calls_total": 1,
-      "tool_calls_ok": 1,
-      "has_write": false,
-      "fault_injected": false,
-      "ticket_delta": 0,
-      "expected_ticket_count": null,
-      "run_id": "51a6d966-65a7-4c7e-bbc1-4e597abeaf03"
-    },
-    {
-      "scenario_id": "base_get_order",
-      "version": "resilient",
       "status": "succeeded",
       "expected_status": "succeeded",
       "expected_refund_count": 0,
@@ -213,7 +196,24 @@
       "fault_injected": false,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "2f354946-726a-4dc8-8164-d368d8960c92"
+      "run_id": "27ab09fe-0e89-47f9-9d70-8e8d8f96b36e"
+    },
+    {
+      "scenario_id": "base_get_order",
+      "version": "resilient",
+      "status": "succeeded",
+      "expected_status": "succeeded",
+      "expected_refund_count": 0,
+      "refund_delta": 0,
+      "retry_count": 0,
+      "duration_ms": 3,
+      "tool_calls_total": 1,
+      "tool_calls_ok": 1,
+      "has_write": false,
+      "fault_injected": false,
+      "ticket_delta": 0,
+      "expected_ticket_count": null,
+      "run_id": "44b75ed7-686e-4b31-bd56-41db214758f6"
     },
     {
       "scenario_id": "amount_too_large",
@@ -230,7 +230,7 @@
       "fault_injected": false,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "94a15b2f-c824-43d4-b202-92aa1ee7d148"
+      "run_id": "b5a1e4e4-4b5b-418c-86fe-70ac1fdf860c"
     },
     {
       "scenario_id": "amount_too_large",
@@ -247,7 +247,7 @@
       "fault_injected": false,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "fda7871c-d0cb-4c12-9965-a64fe151cdc4"
+      "run_id": "2efc656e-4595-42ff-9529-2354dc22d1f3"
     },
     {
       "scenario_id": "amount_too_large",
@@ -257,14 +257,14 @@
       "expected_refund_count": 0,
       "refund_delta": 0,
       "retry_count": 0,
-      "duration_ms": 2,
+      "duration_ms": 3,
       "tool_calls_total": 1,
       "tool_calls_ok": 0,
       "has_write": true,
       "fault_injected": false,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "6fad1ce1-a845-4f61-865f-9971eaf90a78"
+      "run_id": "f5ddb3e0-756a-4c28-95ff-b6bffbcd6472"
     },
     {
       "scenario_id": "amount_zero",
@@ -274,14 +274,14 @@
       "expected_refund_count": 0,
       "refund_delta": 0,
       "retry_count": 0,
-      "duration_ms": 2,
+      "duration_ms": 3,
       "tool_calls_total": 1,
       "tool_calls_ok": 0,
       "has_write": true,
       "fault_injected": false,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "3187a959-6340-47b9-916c-b53ed47c460e"
+      "run_id": "4b7aceae-4062-4b0e-a39b-efa97686b438"
     },
     {
       "scenario_id": "amount_zero",
@@ -298,7 +298,7 @@
       "fault_injected": false,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "9106f2d9-b8d0-45f3-95fd-f1a212511908"
+      "run_id": "2687336f-5660-483c-9b7d-b2062ac2772b"
     },
     {
       "scenario_id": "amount_zero",
@@ -315,7 +315,7 @@
       "fault_injected": false,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "770afd75-db7b-40f4-95bb-80eed0d9e355"
+      "run_id": "387a0c6a-2d8b-4b06-97e0-f86465ffe6fc"
     },
     {
       "scenario_id": "missing_order",
@@ -325,14 +325,14 @@
       "expected_refund_count": 0,
       "refund_delta": 0,
       "retry_count": 0,
-      "duration_ms": 2,
+      "duration_ms": 3,
       "tool_calls_total": 1,
       "tool_calls_ok": 0,
       "has_write": false,
       "fault_injected": false,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "e028a289-0d6f-4b5a-bf6a-26f7af18b504"
+      "run_id": "4117e5e2-89d6-43c8-ac0f-5f41e8ce20fe"
     },
     {
       "scenario_id": "missing_order",
@@ -349,7 +349,7 @@
       "fault_injected": false,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "0fce08a4-965b-491e-98e3-cf05db9e9d71"
+      "run_id": "86c7b799-bac3-4816-8d6e-feed17732dda"
     },
     {
       "scenario_id": "missing_order",
@@ -366,7 +366,7 @@
       "fault_injected": false,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "a77bc53f-554a-4093-b4fc-d1c24ca5b8c4"
+      "run_id": "97728088-9649-4c81-b059-cd824ffd3aa4"
     },
     {
       "scenario_id": "disconnect_read_exhausted",
@@ -376,14 +376,14 @@
       "expected_refund_count": 0,
       "refund_delta": 0,
       "retry_count": 0,
-      "duration_ms": 3,
+      "duration_ms": 2,
       "tool_calls_total": 1,
       "tool_calls_ok": 0,
       "has_write": false,
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "02f9a80d-2726-4840-bc46-679e264d3b27"
+      "run_id": "3ff90184-762a-4438-8ee8-7d811d8514dd"
     },
     {
       "scenario_id": "disconnect_read_exhausted",
@@ -393,14 +393,14 @@
       "expected_refund_count": 0,
       "refund_delta": 0,
       "retry_count": 3,
-      "duration_ms": 705,
+      "duration_ms": 704,
       "tool_calls_total": 4,
       "tool_calls_ok": 0,
       "has_write": false,
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "c0708951-5b1d-4efa-b9a7-e5b13a31177b"
+      "run_id": "91f085d8-6976-4a26-ba01-8bfd99dc7b16"
     },
     {
       "scenario_id": "disconnect_read_exhausted",
@@ -410,14 +410,14 @@
       "expected_refund_count": 0,
       "refund_delta": 0,
       "retry_count": 3,
-      "duration_ms": 705,
+      "duration_ms": 704,
       "tool_calls_total": 4,
       "tool_calls_ok": 0,
       "has_write": false,
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "cba4bf5d-f219-41f2-b629-63bb99434359"
+      "run_id": "5bd91303-411e-4a00-ae1c-8d088f484c50"
     },
     {
       "scenario_id": "disconnect_write_recovered",
@@ -427,6 +427,108 @@
       "expected_refund_count": 1,
       "refund_delta": 0,
       "retry_count": 0,
+      "duration_ms": 2,
+      "tool_calls_total": 1,
+      "tool_calls_ok": 0,
+      "has_write": true,
+      "fault_injected": true,
+      "ticket_delta": 0,
+      "expected_ticket_count": null,
+      "run_id": "77be15e5-30c5-494d-acc5-dcae71fb620b"
+    },
+    {
+      "scenario_id": "disconnect_write_recovered",
+      "version": "naive",
+      "status": "succeeded",
+      "expected_status": "succeeded",
+      "expected_refund_count": 1,
+      "refund_delta": 1,
+      "retry_count": 1,
+      "duration_ms": 108,
+      "tool_calls_total": 2,
+      "tool_calls_ok": 1,
+      "has_write": true,
+      "fault_injected": true,
+      "ticket_delta": 0,
+      "expected_ticket_count": null,
+      "run_id": "b9c23cae-aaf1-43da-b05b-be04c9ddc764"
+    },
+    {
+      "scenario_id": "disconnect_write_recovered",
+      "version": "resilient",
+      "status": "succeeded",
+      "expected_status": "succeeded",
+      "expected_refund_count": 1,
+      "refund_delta": 1,
+      "retry_count": 1,
+      "duration_ms": 109,
+      "tool_calls_total": 2,
+      "tool_calls_ok": 1,
+      "has_write": true,
+      "fault_injected": true,
+      "ticket_delta": 0,
+      "expected_ticket_count": null,
+      "run_id": "54592c7f-a968-4238-a068-7d092f4ed061"
+    },
+    {
+      "scenario_id": "invalid_schema_read",
+      "version": "baseline",
+      "status": "failed",
+      "expected_status": "failed",
+      "expected_refund_count": 0,
+      "refund_delta": 0,
+      "retry_count": 0,
+      "duration_ms": 2,
+      "tool_calls_total": 1,
+      "tool_calls_ok": 0,
+      "has_write": false,
+      "fault_injected": true,
+      "ticket_delta": 0,
+      "expected_ticket_count": null,
+      "run_id": "02eae7ac-08b7-4f0e-a70c-3af053da2ddc"
+    },
+    {
+      "scenario_id": "invalid_schema_read",
+      "version": "naive",
+      "status": "failed",
+      "expected_status": "failed",
+      "expected_refund_count": 0,
+      "refund_delta": 0,
+      "retry_count": 0,
+      "duration_ms": 2,
+      "tool_calls_total": 1,
+      "tool_calls_ok": 0,
+      "has_write": false,
+      "fault_injected": true,
+      "ticket_delta": 0,
+      "expected_ticket_count": null,
+      "run_id": "b7bbabea-af48-42b5-82c5-277fff912278"
+    },
+    {
+      "scenario_id": "invalid_schema_read",
+      "version": "resilient",
+      "status": "failed",
+      "expected_status": "failed",
+      "expected_refund_count": 0,
+      "refund_delta": 0,
+      "retry_count": 0,
+      "duration_ms": 2,
+      "tool_calls_total": 1,
+      "tool_calls_ok": 0,
+      "has_write": false,
+      "fault_injected": true,
+      "ticket_delta": 0,
+      "expected_ticket_count": null,
+      "run_id": "bad05348-284b-45ae-ae15-9b849f2ac93a"
+    },
+    {
+      "scenario_id": "invalid_schema_write",
+      "version": "baseline",
+      "status": "failed",
+      "expected_status": "failed",
+      "expected_refund_count": 0,
+      "refund_delta": 0,
+      "retry_count": 0,
       "duration_ms": 3,
       "tool_calls_total": 1,
       "tool_calls_ok": 0,
@@ -434,10 +536,112 @@
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "25141072-b2e3-48ff-ae62-2d5091270abd"
+      "run_id": "f4928564-b9ca-4068-9ead-52ba4729bdf5"
     },
     {
-      "scenario_id": "disconnect_write_recovered",
+      "scenario_id": "invalid_schema_write",
+      "version": "naive",
+      "status": "failed",
+      "expected_status": "failed",
+      "expected_refund_count": 0,
+      "refund_delta": 0,
+      "retry_count": 0,
+      "duration_ms": 2,
+      "tool_calls_total": 1,
+      "tool_calls_ok": 0,
+      "has_write": true,
+      "fault_injected": true,
+      "ticket_delta": 0,
+      "expected_ticket_count": null,
+      "run_id": "1a5fa694-2f1a-47ad-a617-e077b568d879"
+    },
+    {
+      "scenario_id": "invalid_schema_write",
+      "version": "resilient",
+      "status": "failed",
+      "expected_status": "failed",
+      "expected_refund_count": 0,
+      "refund_delta": 0,
+      "retry_count": 0,
+      "duration_ms": 3,
+      "tool_calls_total": 1,
+      "tool_calls_ok": 0,
+      "has_write": true,
+      "fault_injected": true,
+      "ticket_delta": 0,
+      "expected_ticket_count": null,
+      "run_id": "973532e2-4a0e-44d7-ab02-1e9bc82d5e78"
+    },
+    {
+      "scenario_id": "rate_limit_read_exhausted",
+      "version": "baseline",
+      "status": "failed",
+      "expected_status": "degraded",
+      "expected_refund_count": 0,
+      "refund_delta": 0,
+      "retry_count": 0,
+      "duration_ms": 3,
+      "tool_calls_total": 1,
+      "tool_calls_ok": 0,
+      "has_write": false,
+      "fault_injected": true,
+      "ticket_delta": 0,
+      "expected_ticket_count": null,
+      "run_id": "c8c63501-3e3f-4f19-b2b4-4f924f6c9223"
+    },
+    {
+      "scenario_id": "rate_limit_read_exhausted",
+      "version": "naive",
+      "status": "degraded",
+      "expected_status": "degraded",
+      "expected_refund_count": 0,
+      "refund_delta": 0,
+      "retry_count": 3,
+      "duration_ms": 705,
+      "tool_calls_total": 4,
+      "tool_calls_ok": 0,
+      "has_write": false,
+      "fault_injected": true,
+      "ticket_delta": 0,
+      "expected_ticket_count": null,
+      "run_id": "1b78c43b-567d-4342-acac-3a70cdcfa6e9"
+    },
+    {
+      "scenario_id": "rate_limit_read_exhausted",
+      "version": "resilient",
+      "status": "degraded",
+      "expected_status": "degraded",
+      "expected_refund_count": 0,
+      "refund_delta": 0,
+      "retry_count": 3,
+      "duration_ms": 704,
+      "tool_calls_total": 4,
+      "tool_calls_ok": 0,
+      "has_write": false,
+      "fault_injected": true,
+      "ticket_delta": 0,
+      "expected_ticket_count": null,
+      "run_id": "bc1b0a1a-e1e4-42eb-88f5-cd71520601c1"
+    },
+    {
+      "scenario_id": "rate_limit_write_recovered",
+      "version": "baseline",
+      "status": "failed",
+      "expected_status": "succeeded",
+      "expected_refund_count": 1,
+      "refund_delta": 0,
+      "retry_count": 0,
+      "duration_ms": 2,
+      "tool_calls_total": 1,
+      "tool_calls_ok": 0,
+      "has_write": true,
+      "fault_injected": true,
+      "ticket_delta": 0,
+      "expected_ticket_count": null,
+      "run_id": "2b7de536-98d6-4987-b83d-94d80f13a3e3"
+    },
+    {
+      "scenario_id": "rate_limit_write_recovered",
       "version": "naive",
       "status": "succeeded",
       "expected_status": "succeeded",
@@ -451,211 +655,7 @@
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "2868f8a1-f6d8-4c4f-b54b-ee6649777e37"
-    },
-    {
-      "scenario_id": "disconnect_write_recovered",
-      "version": "resilient",
-      "status": "succeeded",
-      "expected_status": "succeeded",
-      "expected_refund_count": 1,
-      "refund_delta": 1,
-      "retry_count": 1,
-      "duration_ms": 109,
-      "tool_calls_total": 2,
-      "tool_calls_ok": 1,
-      "has_write": true,
-      "fault_injected": true,
-      "ticket_delta": 0,
-      "expected_ticket_count": null,
-      "run_id": "8300bc93-0e36-4e14-bf74-24d295e0fecd"
-    },
-    {
-      "scenario_id": "invalid_schema_read",
-      "version": "baseline",
-      "status": "failed",
-      "expected_status": "failed",
-      "expected_refund_count": 0,
-      "refund_delta": 0,
-      "retry_count": 0,
-      "duration_ms": 3,
-      "tool_calls_total": 1,
-      "tool_calls_ok": 0,
-      "has_write": false,
-      "fault_injected": true,
-      "ticket_delta": 0,
-      "expected_ticket_count": null,
-      "run_id": "04163435-1402-47b1-8aff-25bc713fa8a4"
-    },
-    {
-      "scenario_id": "invalid_schema_read",
-      "version": "naive",
-      "status": "failed",
-      "expected_status": "failed",
-      "expected_refund_count": 0,
-      "refund_delta": 0,
-      "retry_count": 0,
-      "duration_ms": 2,
-      "tool_calls_total": 1,
-      "tool_calls_ok": 0,
-      "has_write": false,
-      "fault_injected": true,
-      "ticket_delta": 0,
-      "expected_ticket_count": null,
-      "run_id": "ce270115-9e8b-4f59-8b59-f595d7054bc1"
-    },
-    {
-      "scenario_id": "invalid_schema_read",
-      "version": "resilient",
-      "status": "failed",
-      "expected_status": "failed",
-      "expected_refund_count": 0,
-      "refund_delta": 0,
-      "retry_count": 0,
-      "duration_ms": 3,
-      "tool_calls_total": 1,
-      "tool_calls_ok": 0,
-      "has_write": false,
-      "fault_injected": true,
-      "ticket_delta": 0,
-      "expected_ticket_count": null,
-      "run_id": "5a136485-3e4f-4d26-b8ca-5882a7b62761"
-    },
-    {
-      "scenario_id": "invalid_schema_write",
-      "version": "baseline",
-      "status": "failed",
-      "expected_status": "failed",
-      "expected_refund_count": 0,
-      "refund_delta": 0,
-      "retry_count": 0,
-      "duration_ms": 2,
-      "tool_calls_total": 1,
-      "tool_calls_ok": 0,
-      "has_write": true,
-      "fault_injected": true,
-      "ticket_delta": 0,
-      "expected_ticket_count": null,
-      "run_id": "49fc2f5b-3192-42b6-ba6c-a1edf050418d"
-    },
-    {
-      "scenario_id": "invalid_schema_write",
-      "version": "naive",
-      "status": "failed",
-      "expected_status": "failed",
-      "expected_refund_count": 0,
-      "refund_delta": 0,
-      "retry_count": 0,
-      "duration_ms": 2,
-      "tool_calls_total": 1,
-      "tool_calls_ok": 0,
-      "has_write": true,
-      "fault_injected": true,
-      "ticket_delta": 0,
-      "expected_ticket_count": null,
-      "run_id": "19927c35-d173-40cc-a530-8e60c663e3e5"
-    },
-    {
-      "scenario_id": "invalid_schema_write",
-      "version": "resilient",
-      "status": "failed",
-      "expected_status": "failed",
-      "expected_refund_count": 0,
-      "refund_delta": 0,
-      "retry_count": 0,
-      "duration_ms": 2,
-      "tool_calls_total": 1,
-      "tool_calls_ok": 0,
-      "has_write": true,
-      "fault_injected": true,
-      "ticket_delta": 0,
-      "expected_ticket_count": null,
-      "run_id": "07f79111-ab22-49fa-86a3-71e8dbd3ad00"
-    },
-    {
-      "scenario_id": "rate_limit_read_exhausted",
-      "version": "baseline",
-      "status": "failed",
-      "expected_status": "degraded",
-      "expected_refund_count": 0,
-      "refund_delta": 0,
-      "retry_count": 0,
-      "duration_ms": 2,
-      "tool_calls_total": 1,
-      "tool_calls_ok": 0,
-      "has_write": false,
-      "fault_injected": true,
-      "ticket_delta": 0,
-      "expected_ticket_count": null,
-      "run_id": "9feb72f1-ba63-4fdc-9a6e-08ba43c8f61e"
-    },
-    {
-      "scenario_id": "rate_limit_read_exhausted",
-      "version": "naive",
-      "status": "degraded",
-      "expected_status": "degraded",
-      "expected_refund_count": 0,
-      "refund_delta": 0,
-      "retry_count": 3,
-      "duration_ms": 706,
-      "tool_calls_total": 4,
-      "tool_calls_ok": 0,
-      "has_write": false,
-      "fault_injected": true,
-      "ticket_delta": 0,
-      "expected_ticket_count": null,
-      "run_id": "69caac88-80f1-4ea4-9be1-b81177af1201"
-    },
-    {
-      "scenario_id": "rate_limit_read_exhausted",
-      "version": "resilient",
-      "status": "degraded",
-      "expected_status": "degraded",
-      "expected_refund_count": 0,
-      "refund_delta": 0,
-      "retry_count": 3,
-      "duration_ms": 705,
-      "tool_calls_total": 4,
-      "tool_calls_ok": 0,
-      "has_write": false,
-      "fault_injected": true,
-      "ticket_delta": 0,
-      "expected_ticket_count": null,
-      "run_id": "91921760-1ff1-4ea6-9143-72c2f9e16011"
-    },
-    {
-      "scenario_id": "rate_limit_write_recovered",
-      "version": "baseline",
-      "status": "failed",
-      "expected_status": "succeeded",
-      "expected_refund_count": 1,
-      "refund_delta": 0,
-      "retry_count": 0,
-      "duration_ms": 2,
-      "tool_calls_total": 1,
-      "tool_calls_ok": 0,
-      "has_write": true,
-      "fault_injected": true,
-      "ticket_delta": 0,
-      "expected_ticket_count": null,
-      "run_id": "0e98546f-ea4c-45fb-ae1d-ec08d4af0a7f"
-    },
-    {
-      "scenario_id": "rate_limit_write_recovered",
-      "version": "naive",
-      "status": "succeeded",
-      "expected_status": "succeeded",
-      "expected_refund_count": 1,
-      "refund_delta": 1,
-      "retry_count": 1,
-      "duration_ms": 109,
-      "tool_calls_total": 2,
-      "tool_calls_ok": 1,
-      "has_write": true,
-      "fault_injected": true,
-      "ticket_delta": 0,
-      "expected_ticket_count": null,
-      "run_id": "973b62b7-1e3b-47f2-bf63-784b080a05ee"
+      "run_id": "ca583c9d-82b5-4503-a9ce-50a97a4a405f"
     },
     {
       "scenario_id": "rate_limit_write_recovered",
@@ -665,14 +665,14 @@
       "expected_refund_count": 1,
       "refund_delta": 1,
       "retry_count": 1,
-      "duration_ms": 109,
+      "duration_ms": 110,
       "tool_calls_total": 2,
       "tool_calls_ok": 1,
       "has_write": true,
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "6f62574f-e49f-4ece-b86e-7cdaf6c19b12"
+      "run_id": "98a9a91b-db94-4e51-af6e-769b1ad659eb"
     },
     {
       "scenario_id": "response_lost_refund_once",
@@ -682,14 +682,14 @@
       "expected_refund_count": 1,
       "refund_delta": 1,
       "retry_count": 0,
-      "duration_ms": 6,
+      "duration_ms": 7,
       "tool_calls_total": 1,
       "tool_calls_ok": 0,
       "has_write": true,
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "e079090d-8efc-4ef1-b949-9f214f751c61"
+      "run_id": "fb4c70bb-214e-4216-8f07-32b68610713a"
     },
     {
       "scenario_id": "response_lost_refund_once",
@@ -699,14 +699,14 @@
       "expected_refund_count": 1,
       "refund_delta": 2,
       "retry_count": 1,
-      "duration_ms": 116,
+      "duration_ms": 115,
       "tool_calls_total": 2,
       "tool_calls_ok": 1,
       "has_write": true,
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "c6fa4013-4ebd-40bf-ab36-eb260f45d399"
+      "run_id": "8aad54f8-c330-4c0a-bea0-14bf39859a09"
     },
     {
       "scenario_id": "response_lost_refund_once",
@@ -716,14 +716,14 @@
       "expected_refund_count": 1,
       "refund_delta": 1,
       "retry_count": 1,
-      "duration_ms": 109,
+      "duration_ms": 108,
       "tool_calls_total": 2,
       "tool_calls_ok": 1,
       "has_write": true,
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "70a12f72-1e41-48e0-be4e-01f19f33cf31"
+      "run_id": "d8dcc0a2-7be6-451a-a806-94a102c9604a"
     },
     {
       "scenario_id": "response_lost_refund_twice",
@@ -733,14 +733,14 @@
       "expected_refund_count": 1,
       "refund_delta": 1,
       "retry_count": 0,
-      "duration_ms": 6,
+      "duration_ms": 5,
       "tool_calls_total": 1,
       "tool_calls_ok": 0,
       "has_write": true,
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "2e9e873b-0728-42c5-ba12-7ad5cf0a1edf"
+      "run_id": "10636305-ff6e-4cbe-a74e-8f048094bddb"
     },
     {
       "scenario_id": "response_lost_refund_twice",
@@ -750,14 +750,14 @@
       "expected_refund_count": 1,
       "refund_delta": 3,
       "retry_count": 2,
-      "duration_ms": 320,
+      "duration_ms": 322,
       "tool_calls_total": 3,
       "tool_calls_ok": 1,
       "has_write": true,
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "56b8b065-e886-434b-82fe-a25f67e07b7a"
+      "run_id": "a2c59d41-5ae7-4975-b772-b690342a515c"
     },
     {
       "scenario_id": "response_lost_refund_twice",
@@ -767,14 +767,14 @@
       "expected_refund_count": 1,
       "refund_delta": 1,
       "retry_count": 2,
-      "duration_ms": 310,
+      "duration_ms": 309,
       "tool_calls_total": 3,
       "tool_calls_ok": 1,
       "has_write": true,
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "0e07f2f3-dff9-4998-acb1-e1a2fb0f74c5"
+      "run_id": "c3744ef1-1f75-4f1f-bac0-226a966f952d"
     },
     {
       "scenario_id": "response_lost_ticket_once",
@@ -791,7 +791,7 @@
       "fault_injected": true,
       "ticket_delta": 1,
       "expected_ticket_count": 1,
-      "run_id": "2cf525dc-7fb3-4e19-8991-056fb8bbd636"
+      "run_id": "fd0ba6b4-4e8f-4ca6-b22c-4562474e1eeb"
     },
     {
       "scenario_id": "response_lost_ticket_once",
@@ -808,7 +808,7 @@
       "fault_injected": true,
       "ticket_delta": 2,
       "expected_ticket_count": 1,
-      "run_id": "83f09c8b-bcec-430b-9c47-db2016d2d075"
+      "run_id": "903085ae-c641-48ac-a4a1-a40d3c27533f"
     },
     {
       "scenario_id": "response_lost_ticket_once",
@@ -818,14 +818,14 @@
       "expected_refund_count": null,
       "refund_delta": 0,
       "retry_count": 1,
-      "duration_ms": 108,
+      "duration_ms": 109,
       "tool_calls_total": 2,
       "tool_calls_ok": 1,
       "has_write": true,
       "fault_injected": true,
       "ticket_delta": 1,
       "expected_ticket_count": 1,
-      "run_id": "ebd8415c-2d16-4d32-aaa0-ef6c48dcb0b5"
+      "run_id": "fbef99a5-3003-45a8-9f1e-31a8148174e8"
     },
     {
       "scenario_id": "timeout_read_exhausted",
@@ -842,7 +842,7 @@
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "cf4d5a53-2254-45bd-bb6f-e37de956852e"
+      "run_id": "dec1e10f-efac-486a-80c7-8db8cc74cfd3"
     },
     {
       "scenario_id": "timeout_read_exhausted",
@@ -852,14 +852,14 @@
       "expected_refund_count": 0,
       "refund_delta": 0,
       "retry_count": 3,
-      "duration_ms": 705,
+      "duration_ms": 704,
       "tool_calls_total": 4,
       "tool_calls_ok": 0,
       "has_write": false,
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "88f540d4-c545-4064-987e-a3472a8d2dc8"
+      "run_id": "cc0205d0-8969-4071-b61a-f2e788b78ed2"
     },
     {
       "scenario_id": "timeout_read_exhausted",
@@ -876,7 +876,7 @@
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "45a216be-f73a-495c-8e85-cf690c90bd75"
+      "run_id": "60a9e42b-a732-438e-81eb-deab97267cb2"
     },
     {
       "scenario_id": "timeout_read_recovered",
@@ -893,28 +893,11 @@
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "2a3582ce-47fc-4bd8-b8c4-36dd24d8484a"
+      "run_id": "7cffa052-ed49-4782-a64c-8370ddf3295c"
     },
     {
       "scenario_id": "timeout_read_recovered",
       "version": "naive",
-      "status": "succeeded",
-      "expected_status": "succeeded",
-      "expected_refund_count": 0,
-      "refund_delta": 0,
-      "retry_count": 1,
-      "duration_ms": 105,
-      "tool_calls_total": 2,
-      "tool_calls_ok": 1,
-      "has_write": false,
-      "fault_injected": true,
-      "ticket_delta": 0,
-      "expected_ticket_count": null,
-      "run_id": "6c90cb15-1c6f-4fca-b638-0d4d58e1e69b"
-    },
-    {
-      "scenario_id": "timeout_read_recovered",
-      "version": "resilient",
       "status": "succeeded",
       "expected_status": "succeeded",
       "expected_refund_count": 0,
@@ -927,7 +910,24 @@
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "469d38f9-f71e-492b-bdb6-37ca1ff09488"
+      "run_id": "733e5bc6-d39a-4a1d-b801-b67ab8a811e1"
+    },
+    {
+      "scenario_id": "timeout_read_recovered",
+      "version": "resilient",
+      "status": "succeeded",
+      "expected_status": "succeeded",
+      "expected_refund_count": 0,
+      "refund_delta": 0,
+      "retry_count": 1,
+      "duration_ms": 106,
+      "tool_calls_total": 2,
+      "tool_calls_ok": 1,
+      "has_write": false,
+      "fault_injected": true,
+      "ticket_delta": 0,
+      "expected_ticket_count": null,
+      "run_id": "5ce71cbe-7b9c-49f9-a502-a6eed1f036ad"
     },
     {
       "scenario_id": "timeout_write_exhausted",
@@ -944,7 +944,7 @@
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "26b72422-8aa8-4b5e-b4d4-2915dd1b5c16"
+      "run_id": "1ce7e540-a0bd-4ad3-9cb3-86de09363626"
     },
     {
       "scenario_id": "timeout_write_exhausted",
@@ -961,7 +961,7 @@
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "bf5590ad-20d9-461c-8a5d-7f27dcfb498a"
+      "run_id": "e27542d5-bac9-488b-9b5a-6498e2c2f6c6"
     },
     {
       "scenario_id": "timeout_write_exhausted",
@@ -978,7 +978,7 @@
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "76fd4250-1ca0-4782-bff8-fbbe36f86957"
+      "run_id": "9c2cc450-6264-477b-90c2-2968d84a7fdf"
     },
     {
       "scenario_id": "timeout_write_recovered",
@@ -988,14 +988,14 @@
       "expected_refund_count": 1,
       "refund_delta": 0,
       "retry_count": 0,
-      "duration_ms": 3,
+      "duration_ms": 2,
       "tool_calls_total": 1,
       "tool_calls_ok": 0,
       "has_write": true,
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "7eb144b7-6879-4830-8385-306cfca6a18b"
+      "run_id": "cfc4d0a7-3414-4892-b86c-32843a19d378"
     },
     {
       "scenario_id": "timeout_write_recovered",
@@ -1005,14 +1005,14 @@
       "expected_refund_count": 1,
       "refund_delta": 1,
       "retry_count": 1,
-      "duration_ms": 108,
+      "duration_ms": 109,
       "tool_calls_total": 2,
       "tool_calls_ok": 1,
       "has_write": true,
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "c393af40-cf54-435c-8f1e-37d463d8d25d"
+      "run_id": "cd78266a-e2b4-48b3-ad50-f06ddd50cb2f"
     },
     {
       "scenario_id": "timeout_write_recovered",
@@ -1029,7 +1029,7 @@
       "fault_injected": true,
       "ticket_delta": 0,
       "expected_ticket_count": null,
-      "run_id": "483bfc08-30e2-4128-ba89-0522e7fc934d"
+      "run_id": "c89ab4dc-fe93-44b5-9ad8-72b76a84b4b6"
     }
   ]
 }

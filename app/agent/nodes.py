@@ -1,13 +1,16 @@
 """Agent 图节点：模型决策、工具执行。"""
 
 import json
+import logging
 import time
 from typing import Any
 
 from app.agent.provider import TOOL_SCHEMAS, ModelReply, ProviderError, get_provider
 from app.agent.state import AgentState
 from app.errors import RETRYABLE_ERROR_TYPES
-from app.memory import search_memories
+from app.memory import MEMORY_KIND_LABELS, search_memories
+
+logger = logging.getLogger(__name__)
 
 DEGRADABLE_ERROR_TYPES = frozenset({"RetryableToolError", "CircuitOpenError"})
 READ_ONLY_TOOLS = frozenset({"get_order", "calculate_refund_amount"})
@@ -46,8 +49,10 @@ def _tool_message(tool_call: dict[str, Any], payload: dict[str, Any]) -> dict[st
     }
 
 
-def _with_memories(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """按当前用户问题检索长期记忆，临时拼进 system 消息（不写回 state）。"""
+def _with_memories(
+    messages: list[dict[str, Any]], user_id: str = "default"
+) -> list[dict[str, Any]]:
+    """按当前用户问题检索该用户的长期记忆，临时拼进 system 消息（不写回 state）。"""
     query = ""
     for message in reversed(messages):
         if message.get("role") == "user":
@@ -56,13 +61,18 @@ def _with_memories(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
     if not query:
         return messages
 
-    matches = search_memories(query)
+    try:
+        matches = search_memories(query, user_id=user_id, limit=3)
+    except Exception:  # noqa: BLE001 - 检索失败时按“没有命中”处理，不影响回答
+        logger.warning("检索长期记忆失败，本轮不注入记忆", exc_info=True)
+        return messages
     if not matches:
         return messages
 
     patched = [dict(message) for message in messages]
     block = "与本次问题可能相关的长期记忆：\n" + "\n".join(
-        f"- {content}" for content, _score in matches
+        f"- [{MEMORY_KIND_LABELS.get(match['kind'], match['kind'])}] {match['content']}"
+        for match in matches
     )
     for message in patched:
         if message.get("role") == "system":
@@ -99,7 +109,10 @@ def make_call_model(provider=None, max_steps: int = 6):
 
         active_provider = provider if provider is not None else get_provider()
         try:
-            reply = active_provider.decide(_with_memories(state["messages"]), TOOL_SCHEMAS)
+            reply = active_provider.decide(
+                _with_memories(state["messages"], state.get("user_id", "default")),
+                TOOL_SCHEMAS,
+            )
         except (ProviderError, ValueError) as exc:
             return {
                 "final_answer": f"无法理解请求：{exc}",

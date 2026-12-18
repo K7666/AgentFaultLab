@@ -21,3 +21,9 @@ def fresh_db(
 def force_mock_provider(monkeypatch):
     """所有测试一律用 mock 模型：不联网、不花钱、结果确定。"""
     monkeypatch.setenv("AGENT_MODEL_MODE", "mock")
+
+
+@pytest.fixture(autouse=True)
+def force_hash_embeddings(monkeypatch):
+    """测试一律用哈希向量：不加载 90MB 模型，速度快且结果稳定。生产默认用 bge。"""
+    monkeypatch.setenv("AGENT_EMBEDDING_MODE", "hash")

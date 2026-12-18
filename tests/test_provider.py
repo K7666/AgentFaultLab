@@ -126,7 +126,7 @@ def test_mock_provider_extracts_preference():
     facts = MockProvider().extract_memories(
         [{"role": "user", "content": "我喜欢用中文回答。顺便查一下订单 order-001。"}]
     )
-    assert facts == ["我喜欢用中文回答"]
+    assert facts == [{"kind": "preference", "content": "我喜欢用中文回答"}]
 
 
 def test_mock_provider_summarize():
@@ -135,8 +135,21 @@ def test_mock_provider_summarize():
 
 
 def test_llm_parse_memory_list():
-    text = '```json\n["用户喜欢中文回答", "用户在上海工作", "用户喜欢中文回答"]\n```'
-    assert LLMProvider._parse_memory_list(text) == ["用户喜欢中文回答", "用户在上海工作"]
+    text = (
+        '```json\n[{"kind": "preference", "content": "用户喜欢中文回答"}, '
+        '{"kind": "profile", "content": "用户在上海工作"}, '
+        '{"kind": "preference", "content": "用户喜欢中文回答"}]\n```'
+    )
+    assert LLMProvider._parse_memory_list(text) == [
+        {"kind": "preference", "content": "用户喜欢中文回答"},
+        {"kind": "profile", "content": "用户在上海工作"},
+    ]
+
+
+def test_llm_parse_memory_list_accepts_strings():
+    assert LLMProvider._parse_memory_list('["用户喜欢中文"]') == [
+        {"kind": "fact", "content": "用户喜欢中文"}
+    ]
 
 
 def test_llm_parse_memory_list_invalid_raises():

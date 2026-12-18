@@ -18,6 +18,7 @@ class AgentState(TypedDict):
     """
 
     run_id: str
+    user_id: str
     user_request: str
     messages: list[dict[str, Any]]
     step_count: int
@@ -32,10 +33,11 @@ class AgentState(TypedDict):
     status: str
 
 
-def new_state(run_id: str, user_request: str) -> AgentState:
+def new_state(run_id: str, user_request: str, user_id: str = "default") -> AgentState:
     """造一份初始状态：system 提示 + 用户请求，其余清零。"""
     return AgentState(
         run_id=run_id,
+        user_id=user_id,
         user_request=user_request,
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},

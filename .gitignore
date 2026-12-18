@@ -29,3 +29,6 @@ pytest-of-*/
 
 # 本地演示脚本（不上传）
 local_demo/
+
+# 中文 embedding 模型缓存（约 90MB，每台机器各自下载）
+fastembed_cache/

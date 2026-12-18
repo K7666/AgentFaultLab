@@ -6,8 +6,8 @@
 
 | 项 | 值 |
 |---|---|
-| 生成时间 (UTC) | 2026-12-18T09:04:15+00:00 |
-| Git commit | b7e036e |
+| 生成时间 (UTC) | 2026-12-18T09:47:49+00:00 |
+| Git commit | 622da2f |
 | Python 版本 | 3.12.9 |
 | LangGraph | 1.2.24 |
 | MCP SDK | 2.3.0 |
@@ -71,15 +71,15 @@
 
 ## 六、一条完整轨迹（resilient 版本）
 
-`run_id = 70a12f72-1e41-48e0-be4e-01f19f33cf31`
+`run_id = d8dcc0a2-7be6-451a-a806-94a102c9604a`
 
 | 序号 | 事件 | 节点 | 工具 | 尝试 | 耗时 | 错误类型 |
 |---|---|---|---|---|---|---|
 | 1 | run_start |  |  |  | 0 ms |  |
 | 2 | node | call_model |  |  | 0 ms |  |
-| 3 | tool_call | execute_tools | create_refund | 1 | 3 ms | UnknownOutcomeError |
+| 3 | tool_call | execute_tools | create_refund | 1 | 2 ms | UnknownOutcomeError |
 | 4 | tool_call | execute_tools | create_refund | 2 | 2 ms |  |
-| 5 | node | execute_tools |  |  | 106 ms |  |
+| 5 | node | execute_tools |  |  | 105 ms |  |
 | 6 | node | call_model |  |  | 0 ms |  |
 | 7 | run_end |  |  |  | 0 ms |  |
 

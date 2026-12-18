@@ -1,4 +1,4 @@
-"""会话层测试：多轮记忆、自动提取、滚动摘要、流式事件。"""
+"""会话层测试：多轮记忆、自动提取、多用户隔离、滚动摘要、流式事件。"""
 
 from app.agent.conversation import (
     _compact_history,
@@ -24,7 +24,7 @@ class MemoryProvider(MockProvider):
             if message.get("role") == "user"
         ]
         if any("我喜欢用中文回答" in text for text in user_texts):
-            return ["用户喜欢用中文回答"]
+            return [{"kind": "preference", "content": "用户喜欢用中文回答"}]
         return []
 
 
@@ -32,9 +32,10 @@ def test_multi_turn_conversation_is_persisted(fresh_db):
     provider = MockProvider()
     with open_checkpointer() as saver:
         graph = build_resilient_graph(provider=provider, checkpointer=saver)
-        first = run_turn(graph, "t-1", "get_order order-001", provider=provider)
+        first = run_turn(graph, "u1", "t-1", "get_order order-001", provider=provider)
         second = run_turn(
             graph,
+            "u1",
             "t-1",
             "calculate_refund_amount order-002",
             provider=provider,
@@ -52,9 +53,22 @@ def test_facts_are_extracted_automatically(fresh_db):
     provider = MemoryProvider()
     with open_checkpointer() as saver:
         graph = build_resilient_graph(provider=provider, checkpointer=saver)
-        run_turn(graph, "t-mem", "我喜欢用中文回答", provider=provider)
+        run_turn(graph, "u1", "t-mem", "我喜欢用中文回答", provider=provider)
 
-    assert "用户喜欢用中文回答" in list_memories()
+    memories = list_memories(user_id="u1")
+    assert {"kind": "preference", "content": "用户喜欢用中文回答"} in memories
+    assert list_memories(user_id="u2") == []
+
+
+def test_conversations_are_isolated_by_user(fresh_db):
+    provider = MockProvider()
+    with open_checkpointer() as saver:
+        graph = build_resilient_graph(provider=provider, checkpointer=saver)
+        u1 = run_turn(graph, "u1", "same-thread", "get_order order-001", provider=provider)
+        u2 = run_turn(graph, "u2", "same-thread", "get_order order-002", provider=provider)
+
+    assert len(u1["messages"]) == len(u2["messages"])
+    assert all("order-001" not in (message.get("content") or "") for message in u2["messages"])
 
 
 def test_long_history_is_compacted_into_summary(fresh_db):
@@ -78,7 +92,7 @@ def test_stream_turn_emits_events(fresh_db):
     provider = MockProvider()
     with open_checkpointer() as saver:
         graph = build_resilient_graph(provider=provider, checkpointer=saver)
-        events = list(stream_turn(graph, "t-2", "get_order order-001", provider=provider))
+        events = list(stream_turn(graph, "u1", "t-2", "get_order order-001", provider=provider))
 
     names = [name for name, _ in events]
     assert names[0] == "start"

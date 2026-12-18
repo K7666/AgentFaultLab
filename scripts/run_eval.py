@@ -7,6 +7,7 @@
 import os
 
 os.environ.setdefault("AGENT_MODEL_MODE", "mock")
+os.environ.setdefault("AGENT_EMBEDDING_MODE", "hash")
 from pathlib import Path
 
 from app.db import init_db

@@ -60,11 +60,15 @@ CREATE INDEX IF NOT EXISTS idx_events_run ON events(run_id);
 
 CREATE TABLE IF NOT EXISTS memories (
     id               INTEGER PRIMARY KEY,
-    content          TEXT    NOT NULL UNIQUE,
-    embedding_json   TEXT,
+    user_id          TEXT    NOT NULL DEFAULT 'default',
+    kind             TEXT    NOT NULL DEFAULT 'fact',
+    content          TEXT    NOT NULL,
+    embedding_json   TEXT    NOT NULL,
+    embedding_model  TEXT    NOT NULL,
     source_thread_id TEXT,
     created_at       TEXT    NOT NULL,
-    updated_at       TEXT
+    updated_at       TEXT    NOT NULL,
+    UNIQUE(user_id, content)
 );
 """
 
@@ -86,15 +90,15 @@ def get_connection() -> sqlite3.Connection:
 
 
 def _migrate_memories(conn: sqlite3.Connection) -> None:
-    """兼容旧数据库：如果 memories 表是旧结构，补上新加的列。"""
+    """兼容旧数据库：旧 memories 表没有用户/类型/模型字段时，备份后重建。"""
     columns = {row["name"] for row in conn.execute("PRAGMA table_info(memories)")}
-    for name, ddl in (
-        ("embedding_json", "TEXT"),
-        ("source_thread_id", "TEXT"),
-        ("updated_at", "TEXT"),
-    ):
-        if name not in columns:
-            conn.execute(f"ALTER TABLE memories ADD COLUMN {name} {ddl}")
+    if not columns:
+        return
+    if {"user_id", "kind", "embedding_model"} <= columns:
+        return
+    conn.execute("DROP TABLE IF EXISTS memories_legacy")
+    conn.execute("ALTER TABLE memories RENAME TO memories_legacy")
+    conn.executescript(SCHEMA)
 
 
 def init_db() -> None:
@@ -102,6 +106,7 @@ def init_db() -> None:
     try:
         conn.executescript(SCHEMA)  # executescript 可以一次执行多条 SQL
         _migrate_memories(conn)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_memories_user ON memories(user_id)")
         conn.executemany(  # 用 executemany 批量插入 SEED_ORDERS 里的三条订单。
             "INSERT OR IGNORE INTO orders"
             " (order_no, customer_id, status, total_cents, created_at)"

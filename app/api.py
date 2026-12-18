@@ -26,6 +26,7 @@ app = FastAPI(title="AgentFaultLab", version="0.1.0", lifespan=lifespan)
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1)
+    user_id: str = Field(default="default", min_length=1)
     thread_id: str | None = None
 
 
@@ -46,7 +47,7 @@ def health() -> dict[str, str]:
 
 @app.post("/chat")
 def chat(request: ChatRequest) -> StreamingResponse:
-    """流式对话：同一个 thread_id 的多轮对话会记住上一轮。"""
+    """流式对话：同一 user_id + thread_id 的多轮对话会记住上一轮。"""
     thread_id = request.thread_id or str(uuid.uuid4())
 
     def event_stream():
@@ -58,7 +59,11 @@ def chat(request: ChatRequest) -> StreamingResponse:
                     checkpointer=checkpointer,
                 )
                 for event, data in stream_turn(
-                    graph, thread_id, request.message, provider=provider
+                    graph,
+                    request.user_id,
+                    thread_id,
+                    request.message,
+                    provider=provider,
                 ):
                     yield _sse(event, data)
         except Exception as exc:  # noqa: BLE001 - 出错时也要让 SSE 客户端收到提示
