@@ -57,6 +57,12 @@ CREATE TABLE IF NOT EXISTS events (
 );
 
 CREATE INDEX IF NOT EXISTS idx_events_run ON events(run_id);
+
+CREATE TABLE IF NOT EXISTS memories (
+    id         INTEGER PRIMARY KEY,
+    content    TEXT    NOT NULL UNIQUE,
+    created_at TEXT    NOT NULL
+);
 """
 
 SEED_ORDERS = [

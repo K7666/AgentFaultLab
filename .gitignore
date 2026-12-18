@@ -26,3 +26,6 @@ htmlcov/
 
 # pytest 临时目录
 pytest-of-*/
+
+# 本地演示脚本（不上传）
+local_demo/

@@ -6,8 +6,8 @@
 
 | 项 | 值 |
 |---|---|
-| 生成时间 (UTC) | 2026-12-13T11:24:52+00:00 |
-| Git commit | 4b5d6fd |
+| 生成时间 (UTC) | 2026-12-18T05:26:08+00:00 |
+| Git commit | ca2f6b3 |
 | Python 版本 | 3.12.9 |
 | LangGraph | 1.2.24 |
 | MCP SDK | 2.3.0 |
@@ -23,7 +23,7 @@
 - 任务成功率：baseline 50.00% → resilient 100.00%
 - 故障恢复率：baseline 0.00% → resilient 100.00%
 - 重复副作用率：naive 25.00% → resilient 0.00%
-- P95 时延：baseline 5 ms → resilient 707 ms（可靠性以时延为代价）
+- P95 时延：baseline 6 ms → resilient 705 ms（可靠性以时延为代价）
 
 ## 三、六项指标对照
 
@@ -33,7 +33,7 @@
 | 故障恢复率 | 0.00% | 57.14% | 100.00% |
 | 工具调用成功率 | 20.00% | 27.50% | 27.50% |
 | 重复副作用率 | 0.00% | 25.00% | 0.00% |
-| P95 时延(ms) | 5 | 706 | 707 |
+| P95 时延(ms) | 6 | 705 | 705 |
 | 平均工具调用次数 | 1.0 | 2.0 | 2.0 |
 
 ## 四、重复副作用明细（naive 版本）
@@ -71,20 +71,17 @@
 
 ## 六、一条完整轨迹（resilient 版本）
 
-`run_id = 1041bd3b-4ad4-4392-8a59-730f29926c1b`
+`run_id = 6fa2d9d6-60a9-40ef-88f4-42c2da522e2e`
 
 | 序号 | 事件 | 节点 | 工具 | 尝试 | 耗时 | 错误类型 |
 |---|---|---|---|---|---|---|
 | 1 | run_start |  |  |  | 0 ms |  |
-| 2 | node | understand_request |  |  | 0 ms |  |
-| 3 | node | prepare_tool_call |  |  | 0 ms |  |
-| 4 | tool_call | execute_tool | create_refund | 1 | 2 ms | UnknownOutcomeError |
-| 5 | node | execute_tool |  |  | 2 ms |  |
-| 6 | node | handle_failure |  |  | 100 ms |  |
-| 7 | tool_call | execute_tool | create_refund | 2 | 2 ms |  |
-| 8 | node | execute_tool |  |  | 2 ms |  |
-| 9 | node | build_answer |  |  | 0 ms |  |
-| 10 | run_end |  |  |  | 0 ms |  |
+| 2 | node | call_model |  |  | 0 ms |  |
+| 3 | tool_call | execute_tools | create_refund | 1 | 2 ms | UnknownOutcomeError |
+| 4 | tool_call | execute_tools | create_refund | 2 | 3 ms |  |
+| 5 | node | execute_tools |  |  | 107 ms |  |
+| 6 | node | call_model |  |  | 0 ms |  |
+| 7 | run_end |  |  |  | 0 ms |  |
 
 ## 七、已知限制
 

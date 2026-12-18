@@ -5,6 +5,7 @@ import uuid
 from pathlib import Path
 
 from app.agent.graph import build_baseline_graph, build_naive_graph, build_resilient_graph
+from app.agent.provider import MockProvider
 from app.agent.state import new_state
 from app.db import get_connection, init_db
 from app.evaluation.metrics import TaskResult
@@ -82,14 +83,16 @@ def run_one(
     injector = FaultInjector(
         scenario.fault
     )  # scenario.fault 是 YAML 里读出来的 FaultSpec | None。有故障配置：创建带规则的注入器。没故障配置（None）：创建空注入器，不注入故障。
+    provider = MockProvider()  # 评测必须确定性：永远用 mock，不受 .env 影响
     if version == "baseline":
-        graph = build_baseline_graph(injector=injector, recorder=recorder)
+        graph = build_baseline_graph(injector=injector, recorder=recorder, provider=provider)
     elif version == "naive":
         graph = build_naive_graph(
             injector=injector,
             max_retries=max_retries,
             base_delay=base_delay,
             recorder=recorder,
+            provider=provider,
         )
     else:
         graph = build_resilient_graph(
@@ -97,6 +100,7 @@ def run_one(
             max_retries=max_retries,
             base_delay=base_delay,
             recorder=recorder,
+            provider=provider,
         )
 
     refunds_before, tickets_before = (

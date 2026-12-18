@@ -1,4 +1,4 @@
-"""Provider 测试：mock 解析、llm 响应解析（不联网）、工具清单。"""
+"""Provider 测试：mock 决策、llm 响应解析（不联网）、工具清单。"""
 
 import json
 
@@ -8,68 +8,101 @@ from app.agent.provider import (
     TOOL_SCHEMAS,
     LLMProvider,
     MockProvider,
+    ModelReply,
     ProviderError,
     get_provider,
 )
 from app.reliability.executor import TOOL_REGISTRY
 
 
-def test_mock_provider_parses_refund():
-    call = MockProvider().plan("create_refund order-001 500 rf-1")
+def test_mock_provider_emits_tool_call():
+    reply = MockProvider().decide(
+        [{"role": "user", "content": "create_refund order-001 500 rf-1"}],
+        TOOL_SCHEMAS,
+    )
+    assert reply.content == ""
+    assert len(reply.tool_calls) == 1
+    call = reply.tool_calls[0]
     assert call.tool_name == "create_refund"
     assert call.tool_args == {
         "order_no": "order-001",
         "amount_cents": 500,
         "idempotency_key": "rf-1",
     }
+    assert call.id == "mock-call-1"
+
+
+def test_mock_provider_answers_after_tool_result():
+    messages = [
+        {"role": "user", "content": "get_order order-001"},
+        {
+            "role": "tool",
+            "content": json.dumps({"order_no": "order-001", "status": "paid", "total_cents": 4990}),
+        },
+    ]
+    reply = MockProvider().decide(messages, TOOL_SCHEMAS)
+    assert reply.tool_calls == []
+    assert "order-001" in reply.content
 
 
 def test_mock_provider_rejects_unknown_request():
     with pytest.raises(ValueError):
-        MockProvider().plan("hello")
+        MockProvider().decide([{"role": "user", "content": "hello"}], TOOL_SCHEMAS)
 
 
 def test_tool_schemas_match_registry():
     names = {schema["function"]["name"] for schema in TOOL_SCHEMAS}
     assert names == set(TOOL_REGISTRY)
+    assert "save_memory" in names
 
 
-def test_llm_parse_tool_call():
+def test_llm_parse_reply_with_tool_call():
     data = {
         "choices": [
             {
                 "message": {
+                    "content": "",
                     "tool_calls": [
                         {
+                            "id": "call_abc",
                             "function": {
                                 "name": "get_order",
                                 "arguments": json.dumps({"order_no": "order-001"}),
-                            }
+                            },
                         }
-                    ]
+                    ],
                 }
             }
         ]
     }
-    call = LLMProvider._parse(data)
-    assert call.tool_name == "get_order"
-    assert call.tool_args == {"order_no": "order-001"}
+    reply = LLMProvider._parse_reply(data)
+    assert reply.content == ""
+    assert len(reply.tool_calls) == 1
+    assert reply.tool_calls[0].id == "call_abc"
+    assert reply.tool_calls[0].tool_name == "get_order"
+    assert reply.tool_calls[0].tool_args == {"order_no": "order-001"}
 
 
-def test_llm_parse_without_tool_call_raises():
-    data = {"choices": [{"message": {"content": "我不太明白"}}]}
+def test_llm_parse_reply_final_answer():
+    data = {"choices": [{"message": {"content": "订单 order-001 已查到"}}]}
+    reply = LLMProvider._parse_reply(data)
+    assert reply == ModelReply(content="订单 order-001 已查到")
+
+
+def test_llm_parse_reply_empty_raises():
+    data = {"choices": [{"message": {"content": ""}}]}
     with pytest.raises(ProviderError):
-        LLMProvider._parse(data)
+        LLMProvider._parse_reply(data)
 
 
-def test_llm_parse_invalid_json_raises():
+def test_llm_parse_reply_invalid_json_raises():
     data = {
         "choices": [
             {"message": {"tool_calls": [{"function": {"name": "get_order", "arguments": "{oops"}}]}}
         ]
     }
     with pytest.raises(ProviderError):
-        LLMProvider._parse(data)
+        LLMProvider._parse_reply(data)
 
 
 def test_llm_provider_requires_api_key(monkeypatch):
