@@ -6,8 +6,8 @@
 
 | 项 | 值 |
 |---|---|
-| 生成时间 (UTC) | 2026-12-18T09:47:49+00:00 |
-| Git commit | 622da2f |
+| 生成时间 (UTC) | 2026-12-18T09:48:08+00:00 |
+| Git commit | 488de33 |
 | Python 版本 | 3.12.9 |
 | LangGraph | 1.2.24 |
 | MCP SDK | 2.3.0 |
@@ -33,7 +33,7 @@
 | 故障恢复率 | 0.00% | 57.14% | 100.00% |
 | 工具调用成功率 | 20.00% | 27.50% | 27.50% |
 | 重复副作用率 | 0.00% | 25.00% | 0.00% |
-| P95 时延(ms) | 7 | 705 | 705 |
+| P95 时延(ms) | 7 | 706 | 705 |
 | 平均工具调用次数 | 1.0 | 2.0 | 2.0 |
 
 ## 四、重复副作用明细（naive 版本）
@@ -71,15 +71,15 @@
 
 ## 六、一条完整轨迹（resilient 版本）
 
-`run_id = d8dcc0a2-7be6-451a-a806-94a102c9604a`
+`run_id = 6c3da7cc-e7ba-4aa4-9472-129fe4b8505c`
 
 | 序号 | 事件 | 节点 | 工具 | 尝试 | 耗时 | 错误类型 |
 |---|---|---|---|---|---|---|
 | 1 | run_start |  |  |  | 0 ms |  |
 | 2 | node | call_model |  |  | 0 ms |  |
 | 3 | tool_call | execute_tools | create_refund | 1 | 2 ms | UnknownOutcomeError |
-| 4 | tool_call | execute_tools | create_refund | 2 | 2 ms |  |
-| 5 | node | execute_tools |  |  | 105 ms |  |
+| 4 | tool_call | execute_tools | create_refund | 2 | 1 ms |  |
+| 5 | node | execute_tools |  |  | 104 ms |  |
 | 6 | node | call_model |  |  | 0 ms |  |
 | 7 | run_end |  |  |  | 0 ms |  |
 
