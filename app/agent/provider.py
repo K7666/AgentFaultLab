@@ -7,6 +7,7 @@
 
 import json
 import os
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -23,10 +24,21 @@ SYSTEM_PROMPT = (
     "先调用工具获取信息，拿到工具结果后再决定："
     "如果还需要别的信息就继续调用工具，如果已经够了就用中文直接回答用户。"
     "不要编造订单信息。"
-    "如果用户让你记住某个事实或偏好，调用 save_memory 工具，以后每次对话都会参考。"
     "写操作 create_ticket / create_refund 必须提供 idempotency_key："
     "同一笔业务请求用同一个键，新请求用新的键；"
     "如果写操作报「结果未知」而重试，必须沿用原幂等键。"
+)
+
+MEMORY_EXTRACTION_PROMPT = (
+    "你是记忆提取器。阅读下面的对话，提取出脱离当前对话后仍然长期成立的事实，"
+    "例如用户的身份、偏好、习惯、长期目标。不要提取一次性的订单查询结果、"
+    "订单状态、退款金额或工具调用细节。只输出一个 JSON 字符串数组，"
+    "每个元素是一条独立的中文事实；没有可提取的就输出 []。"
+)
+
+SUMMARY_PROMPT = (
+    "请把下面的对话压缩成简洁的中文摘要，保留用户目标、已经确认的关键订单号、"
+    "用户偏好和未完成事项。不要编造内容，直接输出摘要正文。"
 )
 
 TOOL_SCHEMAS: list[dict[str, Any]] = [
@@ -94,21 +106,24 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
             },
         },
     },
-    {
-        "type": "function",
-        "function": {
-            "name": "save_memory",
-            "description": "记住用户的长期事实或偏好，以后每次对话都会参考",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "content": {"type": "string", "description": "要记住的内容"},
-                },
-                "required": ["content"],
-            },
-        },
-    },
 ]
+
+
+def _format_transcript(messages: list[dict[str, Any]]) -> str:
+    """把对话压成给“记忆提取/摘要”用的文字；跳过工具原始 JSON。"""
+    lines: list[str] = []
+    for message in messages:
+        role = message.get("role")
+        content = str(message.get("content") or "").strip()
+        if not content:
+            continue
+        if role == "user":
+            lines.append(f"用户：{content}")
+        elif role == "assistant":
+            lines.append(f"助手：{content}")
+        elif role == "system":
+            lines.append(f"摘要：{content}")
+    return "\n".join(lines)
 
 
 class ProviderError(RuntimeError):
@@ -134,6 +149,16 @@ class ModelReply:
 
 class MockProvider:
     """确定性的「模型」：第一轮按命令解析工具，看到工具结果后给固定答复。"""
+
+    _PREFERENCE_HINTS = (
+        "我喜欢",
+        "我偏好",
+        "我习惯",
+        "我平时",
+        "我默认",
+        "以后都",
+        "我倾向于",
+    )
 
     def decide(
         self,
@@ -164,6 +189,36 @@ class MockProvider:
         user_text = str(messages[last_user_index].get("content", ""))
         return ModelReply(tool_calls=[self._parse_command(user_text)])
 
+    def extract_memories(self, messages: list[dict[str, Any]]) -> list[str]:
+        """mock 的自动记忆提取：只识别包含偏好线索的用户句子（真模型靠语义判断）。"""
+        facts: list[str] = []
+        for message in messages:
+            if message.get("role") != "user":
+                continue
+            text = str(message.get("content") or "")
+            for sentence in re.split(r"[。！？!?\n]", text):
+                sentence = sentence.strip()
+                if sentence and any(hint in sentence for hint in self._PREFERENCE_HINTS):
+                    facts.append(sentence)
+        return list(dict.fromkeys(facts))
+
+    def summarize(self, messages: list[dict[str, Any]]) -> str:
+        """mock 的摘要：把历史对话的用户/助手文字拼短。"""
+        parts: list[str] = []
+        for message in messages:
+            role = message.get("role")
+            text = str(message.get("content") or "").strip()
+            if not text:
+                continue
+            if role == "user":
+                parts.append(f"用户：{text}")
+            elif role == "assistant":
+                parts.append(f"助手：{text}")
+            elif role == "system":
+                parts.append(f"摘要：{text}")
+        joined = "；".join(parts)
+        return joined[:600] if joined else "（无历史内容）"
+
     @staticmethod
     def _answer_from_tool(tool_message: dict[str, Any]) -> str:
         """mock 的最终回答：把最后一条工具结果拼成一句话。"""
@@ -186,9 +241,6 @@ class MockProvider:
                 f"订单 {payload['order_no']} 状态 {payload['status']}，"
                 f"金额 {payload['total_cents']} 分"
             )
-        saved = payload.get("result")
-        if isinstance(saved, dict) and saved.get("saved"):
-            return f"已记住：{saved.get('content', '')}"
         if "result" in payload:
             return f"计算结果：{payload['result']}"
         return "任务完成。"
@@ -222,8 +274,6 @@ class MockProvider:
                 },
                 call_id,
             )
-        if name == "save_memory" and rest:
-            return ToolCall(name, {"content": " ".join(rest)}, call_id)
         raise ValueError(f"无法解析的请求: {user_request!r}")
 
 
@@ -309,6 +359,78 @@ class LLMProvider:
         if not calls and not content.strip():
             raise ProviderError("模型既没有调用工具也没有回答")
         return ModelReply(content=content, tool_calls=calls)
+
+    def extract_memories(self, messages: list[dict[str, Any]]) -> list[str]:
+        """自动从对话中提取长期成立的事实（第二次模型调用）。"""
+        transcript = _format_transcript(messages)
+        if not transcript.strip():
+            return []
+        content = self._chat_text(
+            [
+                {"role": "system", "content": MEMORY_EXTRACTION_PROMPT},
+                {"role": "user", "content": transcript},
+            ]
+        )
+        return self._parse_memory_list(content)
+
+    def summarize(self, messages: list[dict[str, Any]]) -> str:
+        """把旧对话压缩成摘要（长对话滚动压缩用）。"""
+        transcript = _format_transcript(messages)
+        if not transcript.strip():
+            return "（无历史内容）"
+        content = self._chat_text(
+            [
+                {"role": "system", "content": SUMMARY_PROMPT},
+                {"role": "user", "content": transcript},
+            ]
+        ).strip()
+        if not content:
+            raise ProviderError("模型返回了空摘要")
+        return content
+
+    def _chat_text(self, messages: list[dict[str, Any]]) -> str:
+        try:
+            response = self._client.post(
+                f"{self.base_url}/chat/completions",
+                headers={"Authorization": f"Bearer {self.api_key}"},
+                json={
+                    "model": self.model,
+                    "messages": messages,
+                    "temperature": 0,
+                },
+            )
+            response.raise_for_status()
+            data = response.json()
+        except httpx.HTTPError as exc:
+            raise ProviderError(f"模型请求失败: {exc}") from exc
+        try:
+            return data["choices"][0]["message"].get("content") or ""
+        except (KeyError, IndexError, TypeError) as exc:
+            raise ProviderError("模型返回结构异常") from exc
+
+    @staticmethod
+    def _parse_memory_list(text: str) -> list[str]:
+        cleaned = text.strip()
+        if cleaned.startswith("```"):
+            cleaned = cleaned.strip("`").strip()
+            if cleaned.lower().startswith("json"):
+                cleaned = cleaned[4:].strip()
+        start = cleaned.find("[")
+        end = cleaned.rfind("]")
+        if start == -1 or end == -1 or end < start:
+            raise ProviderError(f"记忆提取结果不是 JSON 数组: {text!r}")
+        try:
+            items = json.loads(cleaned[start : end + 1])
+        except json.JSONDecodeError as exc:
+            raise ProviderError(f"记忆提取结果不是合法 JSON: {text!r}") from exc
+        if not isinstance(items, list):
+            raise ProviderError("记忆提取结果不是数组")
+        facts: list[str] = []
+        for item in items:
+            fact = str(item).strip()
+            if fact:
+                facts.append(fact)
+        return list(dict.fromkeys(facts))
 
 
 def get_provider() -> MockProvider | LLMProvider:

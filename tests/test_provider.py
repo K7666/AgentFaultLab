@@ -53,7 +53,7 @@ def test_mock_provider_rejects_unknown_request():
 def test_tool_schemas_match_registry():
     names = {schema["function"]["name"] for schema in TOOL_SCHEMAS}
     assert names == set(TOOL_REGISTRY)
-    assert "save_memory" in names
+    assert "save_memory" not in names
 
 
 def test_llm_parse_reply_with_tool_call():
@@ -120,3 +120,25 @@ def test_get_provider_modes(monkeypatch):
     monkeypatch.setenv("AGENT_MODEL_MODE", "bogus")
     with pytest.raises(ProviderError):
         get_provider()
+
+
+def test_mock_provider_extracts_preference():
+    facts = MockProvider().extract_memories(
+        [{"role": "user", "content": "我喜欢用中文回答。顺便查一下订单 order-001。"}]
+    )
+    assert facts == ["我喜欢用中文回答"]
+
+
+def test_mock_provider_summarize():
+    text = MockProvider().summarize([{"role": "user", "content": "查订单 order-001"}])
+    assert "查订单 order-001" in text
+
+
+def test_llm_parse_memory_list():
+    text = '```json\n["用户喜欢中文回答", "用户在上海工作", "用户喜欢中文回答"]\n```'
+    assert LLMProvider._parse_memory_list(text) == ["用户喜欢中文回答", "用户在上海工作"]
+
+
+def test_llm_parse_memory_list_invalid_raises():
+    with pytest.raises(ProviderError):
+        LLMProvider._parse_memory_list("没有数组")

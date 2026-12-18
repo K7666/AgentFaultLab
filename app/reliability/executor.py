@@ -15,7 +15,6 @@ from typing import (
 )
 
 from app.errors import RETRYABLE_ERROR_TYPES, CircuitOpenError
-from app.memory import save_memory
 from app.reliability.circuit_breaker import CircuitBreaker
 from app.reliability.faults import (
     FaultInjector,  # 执行器依赖故障注入器，所以要把 FaultInjector 导进来。
@@ -35,7 +34,6 @@ TOOL_REGISTRY: dict[
     "calculate_refund_amount": calculate_refund_amount,
     "create_ticket": create_ticket,
     "create_refund": create_refund,
-    "save_memory": save_memory,
 }
 WRITE_TOOLS = frozenset({"create_ticket", "create_refund"})
 

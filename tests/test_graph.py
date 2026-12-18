@@ -7,7 +7,7 @@ import pytest
 from app.agent.graph import build_baseline_graph, build_resilient_graph
 from app.agent.provider import ModelReply, ToolCall
 from app.agent.state import new_state
-from app.memory import list_memories, save_memory
+from app.memory import add_memory
 from app.reliability.faults import FaultInjector, FaultSpec
 
 
@@ -154,26 +154,13 @@ def test_write_failure_does_not_degrade(fresh_db):
     assert out["tool_result"] is None
 
 
-def test_model_can_save_long_term_memory(fresh_db):
-    provider = ScriptedProvider(
-        [
-            ModelReply(
-                tool_calls=[ToolCall("save_memory", {"content": "用户偏好 order-002"}, "c1")]
-            ),
-            ModelReply(content="已记住。"),
-        ]
-    )
-    graph = build_baseline_graph(provider=provider)
-    out = _run(graph, "请记住我偏好 order-002")
-    assert out["status"] == "succeeded"
-    assert "用户偏好 order-002" in list_memories()
-
-
 def test_long_term_memory_is_injected_into_prompt(fresh_db):
-    save_memory("用户是 VIP 客户")
+    add_memory("用户喜欢用中文回答")
     provider = ScriptedProvider([ModelReply(content="知道了")])
     graph = build_baseline_graph(provider=provider)
-    _run(graph, "你好")
+    _run(graph, "我喜欢什么回答方式？")
     first_call = provider.seen_messages[0]
     system_messages = [message for message in first_call if message.get("role") == "system"]
-    assert any("VIP 客户" in (message.get("content") or "") for message in system_messages)
+    assert any(
+        "用户喜欢用中文回答" in (message.get("content") or "") for message in system_messages
+    )

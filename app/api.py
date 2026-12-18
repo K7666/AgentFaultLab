@@ -52,11 +52,14 @@ def chat(request: ChatRequest) -> StreamingResponse:
     def event_stream():
         try:
             with open_checkpointer() as checkpointer:
+                provider = get_provider()
                 graph = build_resilient_graph(
-                    provider=get_provider(),
+                    provider=provider,
                     checkpointer=checkpointer,
                 )
-                for event, data in stream_turn(graph, thread_id, request.message):
+                for event, data in stream_turn(
+                    graph, thread_id, request.message, provider=provider
+                ):
                     yield _sse(event, data)
         except Exception as exc:  # noqa: BLE001 - 出错时也要让 SSE 客户端收到提示
             yield _sse("error", {"message": str(exc)})

@@ -59,9 +59,12 @@ CREATE TABLE IF NOT EXISTS events (
 CREATE INDEX IF NOT EXISTS idx_events_run ON events(run_id);
 
 CREATE TABLE IF NOT EXISTS memories (
-    id         INTEGER PRIMARY KEY,
-    content    TEXT    NOT NULL UNIQUE,
-    created_at TEXT    NOT NULL
+    id               INTEGER PRIMARY KEY,
+    content          TEXT    NOT NULL UNIQUE,
+    embedding_json   TEXT,
+    source_thread_id TEXT,
+    created_at       TEXT    NOT NULL,
+    updated_at       TEXT
 );
 """
 
@@ -82,10 +85,23 @@ def get_connection() -> sqlite3.Connection:
     return conn
 
 
+def _migrate_memories(conn: sqlite3.Connection) -> None:
+    """兼容旧数据库：如果 memories 表是旧结构，补上新加的列。"""
+    columns = {row["name"] for row in conn.execute("PRAGMA table_info(memories)")}
+    for name, ddl in (
+        ("embedding_json", "TEXT"),
+        ("source_thread_id", "TEXT"),
+        ("updated_at", "TEXT"),
+    ):
+        if name not in columns:
+            conn.execute(f"ALTER TABLE memories ADD COLUMN {name} {ddl}")
+
+
 def init_db() -> None:
     conn = get_connection()
     try:
         conn.executescript(SCHEMA)  # executescript 可以一次执行多条 SQL
+        _migrate_memories(conn)
         conn.executemany(  # 用 executemany 批量插入 SEED_ORDERS 里的三条订单。
             "INSERT OR IGNORE INTO orders"
             " (order_no, customer_id, status, total_cents, created_at)"

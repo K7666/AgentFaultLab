@@ -7,7 +7,7 @@ from typing import Any
 from app.agent.provider import TOOL_SCHEMAS, ModelReply, ProviderError, get_provider
 from app.agent.state import AgentState
 from app.errors import RETRYABLE_ERROR_TYPES
-from app.memory import list_memories
+from app.memory import search_memories
 
 DEGRADABLE_ERROR_TYPES = frozenset({"RetryableToolError", "CircuitOpenError"})
 READ_ONLY_TOOLS = frozenset({"get_order", "calculate_refund_amount"})
@@ -47,13 +47,23 @@ def _tool_message(tool_call: dict[str, Any], payload: dict[str, Any]) -> dict[st
 
 
 def _with_memories(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """把长期记忆临时拼进 system 消息（不写回 state，避免重复累积）。"""
-    memories = list_memories()
-    if not memories:
+    """按当前用户问题检索长期记忆，临时拼进 system 消息（不写回 state）。"""
+    query = ""
+    for message in reversed(messages):
+        if message.get("role") == "user":
+            query = str(message.get("content") or "")
+            break
+    if not query:
+        return messages
+
+    matches = search_memories(query)
+    if not matches:
         return messages
 
     patched = [dict(message) for message in messages]
-    block = "你记住的长期信息：\n" + "\n".join(f"- {item}" for item in memories)
+    block = "与本次问题可能相关的长期记忆：\n" + "\n".join(
+        f"- {content}" for content, _score in matches
+    )
     for message in patched:
         if message.get("role") == "system":
             message["content"] = f"{message.get('content', '')}\n\n{block}"
