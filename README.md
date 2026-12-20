@@ -3,7 +3,9 @@
 一个面向售后服务场景的**模型驱动智能体**：模型自己决定调用工具、查看工具结果、继续调用或直接回答。
 项目内置故障注入、重试/退避、熔断、降级、幂等、长期记忆、MCP 服务和 20 个场景的可靠性评测。
 
-当前状态：**可运行**。本地测试 **86 个通过**；Ruff 通过；20 个场景 × 3 个版本共 60 条评测结果已生成到 `reports/latest.md`。
+[![CI](https://github.com/K7666/AgentFaultLab/actions/workflows/ci.yml/badge.svg)](https://github.com/K7666/AgentFaultLab/actions/workflows/ci.yml)
+
+当前状态：**可运行**。本地测试 **86 个通过**；Ruff 通过；GitHub Actions CI 通过；Docker Compose 已验证；20 个场景 × 3 个版本共 60 条评测结果已生成到 `reports/latest.md`。
 
 ---
 
@@ -19,6 +21,26 @@
 - **SSE 流式对话**：`/chat` 实时推送开始、工具调用、工具结果、回答、完成事件
 - **MCP 服务**：把 4 个工具通过 MCP stdio 协议暴露给外部 AI 客户端
 - **评测报告**：baseline / naive / resilient 三个版本对比，输出成功率、恢复率、重复副作用率等
+
+## 为什么普通 Agent 在工具故障时不可靠
+
+一个只有“调工具 → 写回答”的普通 Agent，在真实工具环境下会遇到：
+
+- 超时、限流、断连时直接失败
+- 服务持续不可用时仍不断调用，浪费请求并拖慢响应
+- 只读查询失败时不能降级，只能把失败直接暴露给用户
+- 退款已经写入但响应丢失时，盲目重试可能重复退款
+
+本项目用四种机制兜底：
+
+| 机制 | 做什么 |
+|---|---|
+| 指数退避重试 | 只对可重试服务错误重试，等待时间 0.1→0.2→0.4 秒 |
+| 熔断器 | 同一工具连续失败 3 次后暂停 5 秒，防止持续无效调用 |
+| 只读降级 | 只读工具重试耗尽后给出降级结果；写操作不降级 |
+| 幂等键 | 写操作重试沿用同一个 `idempotency_key`，后端保证只生效一次 |
+
+在 20 个场景的评测里，baseline 任务成功率为 50%，resilient 为 100%；naive 因重试时更换幂等键，重复副作用率为 25%。
 
 ## 架构
 
@@ -111,6 +133,9 @@ SSE 正常事件顺序：
 ```text
 start → tool_calls → tool_result → answer → done
 ```
+
+> **无 API Key 的 Mock 演示**：将 `.env` 中 `AGENT_MODEL_MODE` 设为 `mock` 后，不需要 API Key。
+> 此时 `/chat` 的 `message` 要写命令式语句，例如 `get_order order-001`；自然语言对话需要 `llm` 模式。
 
 ### 5. 数据卷
 
@@ -259,6 +284,23 @@ Ruff：
 - `naive`：会重试、熔断、降级，但每次重试都换新的幂等键 → 响应丢失时会产生重复副作用
 - `resilient`：重试时沿用同一幂等键，加上熔断和只读降级
 
+### 一个响应丢失但副作用已完成的案例
+
+场景 `response_lost_refund_once`：
+
+```text
+请求：create_refund order-001 400 rf-lost-1
+故障：退款已写入数据库，但响应丢失 1 次（response_lost_after_side_effect）
+```
+
+| 版本 | 实际行为 | 结果 |
+|---|---|---|
+| baseline | 不重试，看到响应丢失 | 状态 `failed`；但退款已经 +1（副作用已经发生） |
+| naive | 换一个新的幂等键重试 | 状态 `succeeded`，但退款 +2，评测判未达标 |
+| resilient | 用同一个幂等键重试 | 后端识别为同一笔退款，退款只 +1，评测达标 |
+
+这个场景说明了“模型说成功”与“真实副作用”是两回事，也说明了幂等键为什么必须在重试时保持不变。
+
 ---
 
 ## MCP 工具
@@ -288,7 +330,10 @@ scenarios/                20 个 YAML 场景
 scripts/run_eval.py       一键评测
 tests/                    86 个测试
 reports/                  最新评测报告
+.github/workflows/ci.yml  GitHub Actions：Ruff + Pytest + Docker build
 docs/mcp-flow.md          MCP 调用流程
+docs/glossary.md          项目术语表
+docs/demo-script.md       2~3 分钟演示视频脚本
 Dockerfile                镜像构建
 docker-compose.yml        API + MCP 编排
 ```
@@ -303,3 +348,12 @@ docker-compose.yml        API + MCP 编排
 - 长期记忆抽取是模型调用，可能提取错误；生产环境建议保留来源、置信度和人工/规则校验。
 - 当前存储为单机 SQLite；高并发、多实例部署时需要替换为独立的数据库服务。
 - 目前未接入专门的向量数据库；数据量增长后可替换 `search_memories()` 内部实现。
+
+## 后续计划
+
+- 接入真实登录鉴权，由登录态推导 `user_id`，而不是由请求体传入
+- 为资金操作增加支付台账/外部系统核对，特别是 `UnknownOutcomeError` 场景
+- 在最终回答前增加证据核对节点，避免模型文案与真实工具结果不一致
+- 引入 OpenTelemetry/Phoenix 等生产级可观测性（当前已有事件记录与回放）
+- 规模增长后迁移到独立数据库与向量检索服务
+- 用 GitHub Actions 自动构建并发布镜像到容器仓库
