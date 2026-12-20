@@ -1,0 +1,25 @@
+# 虚拟环境和缓存
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.idea/
+.git/
+
+# 密钥绝对不能进镜像
+.env
+.env.local
+
+# 运行时数据和本机模型缓存，不打包进去
+data/
+fastembed_cache/
+reports/
+
+# 测试和本地演示脚本，镜像运行时用不到
+tests/
+local_demo/
+.coverage
+htmlcov/
+pytest-of-*/

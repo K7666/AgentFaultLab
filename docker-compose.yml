@@ -1,0 +1,52 @@
+# 一条命令启动：API（8000 端口）+ MCP stdio 服务。
+# 用法：
+#   docker compose up -d
+#   docker compose ps
+#   docker compose down
+
+name: agent-fault-lab
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: agent-fault-lab:dev
+    env_file:
+      - .env
+    environment:
+      AGENTFAULT_DB: /app/data/agent_fault_lab.db
+    ports:
+      - "8000:8000"
+    volumes:
+      - agentfault-data:/app/data
+    restart: unless-stopped
+
+  mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: agent-fault-lab:dev
+    command: ["python", "-m", "app.mcp_server"]
+    env_file:
+      - .env
+    environment:
+      AGENTFAULT_DB: /app/data/agent_fault_lab.db
+    # MCP 是 stdio 协议：不监听端口，靠 stdin/stdout 通信。
+    stdin_open: true
+    volumes:
+      - agentfault-data:/app/data
+    depends_on:
+      api:
+        condition: service_healthy
+    # 镜像里的 HEALTHCHECK 检查的是 API 的 HTTP /health，
+    # 这个容器跑的是 MCP，所以关闭继承来的健康检查。
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+volumes:
+  # 复用之前 docker run 创建的 agentfault-data；
+  # 若不存在，Compose 会自动创建。
+  agentfault-data:
+    name: agentfault-data
